@@ -1,6 +1,7 @@
 // Park panel. Main layer: coverage holes on the OSM trail graph + greedy placement of new toilets/bins.
 // Second layer: tourist reports (local + imported via QR/file + demo) clustered by plain rules.
 import { LANGS, LANG_LABEL, t, pick, pickName, setLang, getLang, fmtDist, applyStatic, renderNetBadge } from "./i18n.js";
+import "./theme.js";
 import { hav } from "./geo.js";
 import { createMap } from "./map.js";
 import { cluster, recommend } from "./cluster.js";
@@ -10,9 +11,9 @@ import * as Q from "./reports.js";
 const PACK_CACHE = "jolserik-packs-v1";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const COLORS = { trash: "#c8642b", toilet_broken: "#7b4fa3", toilet_missing: "#2f5f9e", danger: "#b5432f", other: "#5f6f66" };
+const COLORS = { trash: "var(--rt-trash)", toilet_broken: "var(--rt-toilet_broken)", toilet_missing: "var(--rt-toilet_missing)", danger: "var(--rt-danger)", other: "var(--rt-other)" };
 const R_ICON = { trash: "🗑️", toilet_broken: "🚻", toilet_missing: "📍", danger: "⚠️", other: "💬", missing: "❓" };
-COLORS.missing = "#6b5a3e";
+COLORS.missing = "var(--rt-missing)";
 
 const st = { index: null, park: "kolsai", pack: null, map: null, demo: [], clusters: [], sel: -1,
   graph: null, covKind: "toilets", thr: 15, zone: 1, n: 0, cov: null };
@@ -125,8 +126,8 @@ function drawOverlay() {
   const seg = (i) => { const [a, b] = g.edges[i]; const [x1, y1] = ov.proj.xy(g.lat[a], g.lon[a]); const [x2, y2] = ov.proj.xy(g.lat[b], g.lon[b]); return `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; };
   let ok = "", bad = "";
   for (const i of c.zone) { if (covered.has(i)) ok += seg(i); else bad += seg(i); }
-  ov.el("path", { d: bad, class: "cov-edge", stroke: "#c0392b", "stroke-opacity": 0.85 }, ov.g);
-  ov.el("path", { d: ok, class: "cov-edge", stroke: "#2e7d4f", "stroke-opacity": 0.85 }, ov.g);
+  ov.el("path", { d: bad, class: "cov-edge cov-bad", "stroke-opacity": 0.85 }, ov.g);
+  ov.el("path", { d: ok, class: "cov-edge cov-ok", "stroke-opacity": 0.85 }, ov.g);
   c.picks.slice(0, st.n).forEach((nid, k) => {
     const [x, y] = ov.proj.xy(g.lat[nid], g.lon[nid]);
     ov.addScaled(ov.g, x, y, 1, (gr) => {
@@ -142,7 +143,7 @@ function drawOverlay() {
         gr.dataset.tap = String(i);
         const r = 9 + 4 * Math.sqrt(cl.count);
         if (i === st.sel) ov.el("circle", { r: r + 5, class: "cl-sel" }, gr);
-        ov.el("circle", { r, fill: COLORS[cl.type], class: "cl-circle" }, gr);
+        ov.el("circle", { r, style: `fill:${COLORS[cl.type]}`, class: "cl-circle" }, gr);
         const tx = ov.el("text", { class: "cl-text", "text-anchor": "middle", y: 4 }, gr);
         tx.textContent = cl.count;
       });

@@ -1,7 +1,7 @@
 // Jolserik service worker: cache-first app shell (versioned) + park packs in a separate, persistent cache.
 // VERSION = hash of all SHELL files, written by `python3 scripts/bump_sw.py`; scripts/check.py fails if it is stale.
 // Packs are downloaded by the page into PACKS ("Скачать для офлайна") and checked against packs/index.json build hashes.
-const VERSION = "f4c5a5912f";
+const VERSION = "10dd1299d0";
 const SHELL_CACHE = "jolserik-shell-" + VERSION;
 const PACKS = "jolserik-packs-v1";
 const SHELL = [
@@ -13,6 +13,7 @@ const SHELL = [
   "js/app.js",
   "js/admin.js",
   "js/i18n.js",
+  "js/theme.js",
   "js/geo.js",
   "js/map.js",
   "js/graph.js",

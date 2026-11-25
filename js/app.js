@@ -1,5 +1,6 @@
 // Jolserik tourist app: park picker + offline download, SVG map, position, nearest, sunset/return, guide, reports.
 import { LANGS, LANG_LABEL, t, pick, pickName, setLang, getLang, fmtDist, fmtDur, applyStatic, renderNetBadge } from "./i18n.js";
+import "./theme.js";
 import { hav, bearing } from "./geo.js";
 import { createMap, iconSVG } from "./map.js";
 import { sunTimes, naismithHours, fmtClock } from "./sun.js";
@@ -385,7 +386,7 @@ function renderSun() {
       <div><div class="v">${fmtClock(sun.sunrise)}</div><div class="k">${t("sunrise")}</div></div>
       <div><div class="v" style="color:var(--sun)">${fmtClock(sun.sunset)}</div><div class="k">${t("sunset")}</div></div>
       <div><div class="v">${fmtClock(dark)}</div><div class="k">${t("dark_at")}</div></div></div>
-      <div class="daybar" id="daybar" style="background:linear-gradient(90deg,#2c3e50 0%,#2c3e50 ${pct(sun.sunrise - 40)}%,#e9c46a ${pct(sun.sunrise + 30)}%,#f4d58d ${pct(sun.noon)}%,#e9a06a ${pct(dark - 20)}%,#2c3e50 ${pct(dark + 20)}%,#2c3e50 100%)"><span class="now" style="left:${pct(now.min)}%"></span></div>
+      <div class="daybar" id="daybar" style="background:linear-gradient(90deg,var(--day-night) 0%,var(--day-night) ${pct(sun.sunrise - 40)}%,var(--day-dawn) ${pct(sun.sunrise + 30)}%,var(--day-noon) ${pct(sun.noon)}%,var(--day-dusk) ${pct(dark - 20)}%,var(--day-night) ${pct(dark + 20)}%,var(--day-night) 100%)"><span class="now" style="left:${pct(now.min)}%"></span></div>
       <div class="note">${now.d}.${String(now.m).padStart(2, "0")}.${now.y} · ${fmtClock(now.min)} · ${t("tz_note")}${st.src === "demo" && st.demoTime ? " · " + t("demo_time") : ""} · ${night ? `${t("until_sunrise")}: ${fmtDur((sun.sunrise - now.min) / 60)}` : left > 0 ? `${t("until_sunset")}: ${fmtDur(left / 60)}` : t("after_sunset")}</div>
       <p class="note" style="margin:6px 0 0">⛰ ${t("gorge")}.</p></div>`;
   if (!st.pos) { el.innerHTML = html + `<p class="note">${t("need_pos")}</p>` + weatherHTML(); return; }

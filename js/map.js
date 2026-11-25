@@ -12,25 +12,25 @@ const el = (tag, attrs = {}, parent) => {
 
 // 24×24 pictograms drawn on a coloured disc. Colours by category.
 export const KIND_STYLE = {
-  toilets: { c: "#7b4fa3", g: '<text x="12" y="16" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">WC</text>' },
-  parking: { c: "#2f5f9e", g: '<text x="12" y="17" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">P</text>' },
-  drinking_water: { c: "#1f8bb3", g: '<path d="M12 5c3 4 5 6.6 5 9a5 5 0 0 1-10 0c0-2.4 2-5 5-9z" fill="#fff"/>' },
-  spring: { c: "#1f8bb3", g: '<path d="M12 5c3 4 5 6.6 5 9a5 5 0 0 1-10 0c0-2.4 2-5 5-9z" fill="none" stroke="#fff" stroke-width="2"/>' },
-  viewpoint: { c: "#c8642b", g: '<path d="M4 12s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" fill="#fff"/><circle cx="12" cy="12" r="2.6" fill="#c8642b"/>' },
-  shelter: { c: "#6b5a3e", g: '<path d="M4 13l8-7 8 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M7 12v6h10v-6" fill="none" stroke="#fff" stroke-width="2"/>' },
-  camp_site: { c: "#3d7a3a", g: '<path d="M12 5l7 13H5z" fill="#fff"/><path d="M12 11l3 7H9z" fill="#3d7a3a"/>' },
-  information: { c: "#2f5f9e", g: '<circle cx="12" cy="7.5" r="1.7" fill="#fff"/><rect x="10.6" y="10.5" width="2.8" height="7.5" rx="1" fill="#fff"/>' },
-  cafe: { c: "#8a5a2b", g: '<path d="M6 9h10v4a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z" fill="#fff"/><path d="M16 10h1.5a2 2 0 0 1 0 4H16" fill="none" stroke="#fff" stroke-width="1.6"/>' },
-  guest_house: { c: "#8a5a2b", g: '<path d="M5 12l7-6 7 6v7H5z" fill="#fff"/><rect x="10" y="14" width="4" height="5" fill="#8a5a2b"/>' },
-  hotel: { c: "#8a5a2b", g: '<rect x="5" y="11" width="14" height="5" rx="1" fill="#fff"/><rect x="5" y="8" width="5" height="3" rx="1" fill="#fff"/><path d="M5 16v3M19 16v3" stroke="#fff" stroke-width="2"/>' },
-  waste_basket: { c: "#4c6b4a", g: '<path d="M7 8h10l-1 11H8z" fill="#fff"/><rect x="6" y="6" width="12" height="2" fill="#fff"/>' },
-  attraction: { c: "#b5432f", g: '<path d="M12 4.5l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5L4.8 9.7l5-.6z" fill="#fff"/>' },
-  picnic_site: { c: "#3d7a3a", g: '<path d="M5 10h14M8 10l-2 8M16 10l2 8M7 14h10" stroke="#fff" stroke-width="2" fill="none"/>' },
+  toilets: { c: "var(--poi-toilets)", g: '<text x="12" y="16" text-anchor="middle" font-size="9.5" font-weight="700" class="gf" font-family="system-ui,sans-serif">WC</text>' },
+  parking: { c: "var(--poi-parking)", g: '<text x="12" y="17" text-anchor="middle" font-size="13" font-weight="800" class="gf" font-family="system-ui,sans-serif">P</text>' },
+  drinking_water: { c: "var(--poi-water)", g: '<path d="M12 5c3 4 5 6.6 5 9a5 5 0 0 1-10 0c0-2.4 2-5 5-9z" class="gf"/>' },
+  spring: { c: "var(--poi-water)", g: '<path d="M12 5c3 4 5 6.6 5 9a5 5 0 0 1-10 0c0-2.4 2-5 5-9z" fill="none" class="gs" stroke-width="2"/>' },
+  viewpoint: { c: "var(--poi-viewpoint)", g: '<path d="M4 12s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" class="gf"/><circle cx="12" cy="12" r="2.6" style="fill:var(--poi-viewpoint)"/>' },
+  shelter: { c: "var(--poi-shelter)", g: '<path d="M4 13l8-7 8 7" fill="none" class="gs" stroke-width="2.4" stroke-linejoin="round"/><path d="M7 12v6h10v-6" fill="none" class="gs" stroke-width="2"/>' },
+  camp_site: { c: "var(--poi-camp)", g: '<path d="M12 5l7 13H5z" class="gf"/><path d="M12 11l3 7H9z" style="fill:var(--poi-camp)"/>' },
+  information: { c: "var(--poi-info)", g: '<circle cx="12" cy="7.5" r="1.7" class="gf"/><rect x="10.6" y="10.5" width="2.8" height="7.5" rx="1" class="gf"/>' },
+  cafe: { c: "var(--poi-lodging)", g: '<path d="M6 9h10v4a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z" class="gf"/><path d="M16 10h1.5a2 2 0 0 1 0 4H16" fill="none" class="gs" stroke-width="1.6"/>' },
+  guest_house: { c: "var(--poi-lodging)", g: '<path d="M5 12l7-6 7 6v7H5z" class="gf"/><rect x="10" y="14" width="4" height="5" style="fill:var(--poi-lodging)"/>' },
+  hotel: { c: "var(--poi-lodging)", g: '<rect x="5" y="11" width="14" height="5" rx="1" class="gf"/><rect x="5" y="8" width="5" height="3" rx="1" class="gf"/><path d="M5 16v3M19 16v3" class="gs" stroke-width="2"/>' },
+  waste_basket: { c: "var(--poi-bin)", g: '<path d="M7 8h10l-1 11H8z" class="gf"/><rect x="6" y="6" width="12" height="2" class="gf"/>' },
+  attraction: { c: "var(--poi-attraction)", g: '<path d="M12 4.5l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5L4.8 9.7l5-.6z" class="gf"/>' },
+  picnic_site: { c: "var(--poi-camp)", g: '<path d="M5 10h14M8 10l-2 8M16 10l2 8M7 14h10" class="gs" stroke-width="2" fill="none"/>' },
 };
 
 export function iconSVG(kind, size = 28) {
   const s = KIND_STYLE[kind] || KIND_STYLE.information;
-  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="${s.c}"/>${s.g}</svg>`;
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><circle cx="12" cy="12" r="11.5" style="fill:${s.c}"/>${s.g}</svg>`;
 }
 
 export function createMap(container, pack, opts = {}) {
@@ -40,7 +40,7 @@ export function createMap(container, pack, opts = {}) {
   const defs = el("defs", {}, svg);
   for (const [k, s] of Object.entries(KIND_STYLE)) {
     const sym = el("symbol", { id: "i-" + k, viewBox: "0 0 24 24" }, defs);
-    sym.innerHTML = `<circle cx="12" cy="12" r="11" fill="${s.c}" stroke="#fff" stroke-width="1.6"/>${s.g}`;
+    sym.innerHTML = `<circle cx="12" cy="12" r="11" style="fill:${s.c};stroke:var(--poi-ring)" stroke-width="1.6"/>${s.g}`;
   }
   const gBase = el("g", {}, svg);
   const gWater = el("g", { class: "l-water" }, gBase);

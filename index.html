@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Jolserik — офлайн-попутчик по нацпаркам</title>
   <meta name="description" content="Офлайн-карта нацпарков Кольсай, Каинды и Чарын: ближайший туалет, закат и время возврата, гид на 4 языках, жалобы администрации парка.">
-  <meta name="theme-color" content="#1f4a3a">
+  <meta name="theme-color" content="#1f4a3a" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f241c" media="(prefers-color-scheme: dark)">
+  <script>try{var th=localStorage.getItem("jolserik.theme");if(th==="light"||th==="dark")document.documentElement.setAttribute("data-theme",th)}catch(e){}</script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -19,6 +21,7 @@
     </button>
     <span class="spacer"></span>
     <span class="net" id="net"></span>
+    <button class="themebtn" id="themeBtn" type="button"></button>
     <div class="langs" id="langs" role="group" aria-label="Language"></div>
   </header>
 

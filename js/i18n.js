@@ -3,6 +3,9 @@ export const LANGS = ["kk", "ru", "en", "zh"];
 export const LANG_LABEL = { kk: "Қаз", ru: "Рус", en: "Eng", zh: "中文" };
 
 const S = {
+  theme_auto: { kk: "Тақырып: авто", ru: "Тема: авто", en: "Theme: auto", zh: "主题：自动" },
+  theme_light: { kk: "Тақырып: жарық", ru: "Тема: светлая", en: "Theme: light", zh: "主题：浅色" },
+  theme_dark: { kk: "Тақырып: қараңғы", ru: "Тема: тёмная", en: "Theme: dark", zh: "主题：深色" },
   hero_title: {
     kk: "Байланыссыз саябақта: дәретхана, кері бұрылу уақыты, гид",
     ru: "В нацпарке без связи: туалет, время разворота, гид",
@@ -364,6 +367,7 @@ export function setLang(l) {
   lang = l;
   try { localStorage.setItem("jolserik.lang", l); } catch { /* ignore */ }
   document.documentElement.lang = l === "zh" ? "zh-Hans" : l;
+  document.dispatchEvent(new Event("langchange"));
 }
 export function t(key) {
   const e = S[key];
