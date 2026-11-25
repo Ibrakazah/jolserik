@@ -3,3 +3,9 @@ __pycache__
 *.pyc
 .DS_Store
 submission
+CLAUDE.md
+scripts/
+tests/
+pipeline/
+docs/
+content/
