@@ -60,6 +60,42 @@
     43.36,
     79.05
    ]
+  },
+  {
+   "id": "ilealatau",
+   "name": {
+    "kk": "Іле Алатауы: Медеу — Шымбұлақ",
+    "ru": "Иле-Алатау: Медеу — Шымбулак",
+    "en": "Ile-Alatau: Medeu — Shymbulak",
+    "zh": "伊犁阿拉套：梅德乌—琼布拉克"
+   },
+   "file": "packs/ilealatau.json",
+   "bytes": 438063,
+   "generated": "2026-11-25",
+   "build": "e223411e7d",
+   "counts": {
+    "peak": 32,
+    "viewpoint": 23,
+    "cafe": 24,
+    "picnic_site": 7,
+    "spring": 21,
+    "attraction": 8,
+    "toilets": 11,
+    "camp_site": 26,
+    "hotel": 6,
+    "waste_basket": 20,
+    "shelter": 25,
+    "information": 118,
+    "drinking_water": 4,
+    "parking": 23,
+    "guest_house": 1,
+    "lake": 1
+   },
+   "stories": 1,
+   "center": [
+    43.13,
+    77.05
+   ]
   }
  ]
 }

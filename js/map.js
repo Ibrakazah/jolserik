@@ -153,20 +153,37 @@ export function createMap(container, pack, opts = {}) {
     });
   }
 
-  // label collisions: a label that overlaps a POI icon is nudged below it, otherwise hidden
+  // Collisions. Overview zoom: greedy placement by priority (lake names → toilets → parking → water → viewpoints →
+  // other icons → peak labels); whatever overlaps something more important is hidden. Close zoom: all icons stay,
+  // a label that overlaps an icon is nudged below it or hidden.
   let declutterT = 0;
+  const PRIO = { toilets: 1, parking: 2, drinking_water: 3, spring: 3, viewpoint: 4 };
   function declutter() {
-    const icons = [...gPoi.children].map((g) => g.getBoundingClientRect()).filter((r) => r.width);
-    const hit = (a) => icons.some((b) => a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2);
+    const overlap = (a, b) => a.left < b.right - 3 && a.right > b.left + 3 && a.top < b.bottom - 3 && a.bottom > b.top + 3;
+    const icons = [...gPoi.children];
+    icons.forEach((g) => { g.style.display = ""; });
+    for (const g of labels) { g.style.display = ""; [...g.children].forEach((c) => c.removeAttribute("transform")); }
+    const isLake = (g) => !!g.querySelector(".lbl-lake");
     const placed = [];
+    if (view.mpp > 5) {
+      const items = [
+        ...labels.filter(isLake).map((g) => [0, g]),
+        ...icons.map((g) => [g.classList.contains("hl") ? -1 : (PRIO[(g.getAttribute("class").match(/k-(\w+)/) || [])[1]] ?? 5), g]),
+        ...labels.filter((g) => !isLake(g)).map((g) => [6, g]),
+      ].sort((a, b) => a[0] - b[0]);
+      for (const [, g] of items) {
+        const r = g.getBoundingClientRect();
+        if (!r.width) continue;
+        if (placed.some((q) => overlap(r, q))) { g.style.display = "none"; continue; }
+        placed.push(r);
+      }
+      return;
+    }
+    const iconRects = icons.map((g) => g.getBoundingClientRect()).filter((r) => r.width);
     for (const g of labels) {
-      const inner = g.firstElementChild?.parentNode === g ? g : null;
-      if (!inner) continue;
-      g.style.display = "";
-      g.removeAttribute("data-shift");
-      [...g.children].forEach((c) => c.removeAttribute("transform"));
       let r = g.getBoundingClientRect();
-      const clash = (q) => hit(q) || placed.some((b) => q.left < b.right && q.right > b.left && q.top < b.bottom && q.bottom > b.top);
+      if (!r.width) continue;
+      const clash = (q) => iconRects.some((b) => overlap(q, b)) || placed.some((b) => overlap(q, b));
       if (clash(r)) {
         [...g.children].forEach((c) => c.setAttribute("transform", "translate(0 22)"));
         r = g.getBoundingClientRect();
@@ -175,6 +192,7 @@ export function createMap(container, pack, opts = {}) {
       placed.push(r);
     }
   }
+
 
   // scale bar
   const scaleEl = document.createElement("div");
@@ -271,6 +289,8 @@ export function createMap(container, pack, opts = {}) {
   }
   function highlight(id) {
     for (const [pid, g] of poiNodes) g.classList.toggle("hl", pid === id);
+    clearTimeout(declutterT);
+    declutterT = setTimeout(declutter, 60);
   }
   function centerOn(lat, lon, mpp) {
     const [x, y] = proj.xy(lat, lon);

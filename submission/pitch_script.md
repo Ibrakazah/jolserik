@@ -39,3 +39,11 @@ python3 tools/build_video.py             # склейка pitch.mp4
 ```
 
 Чтобы вставить свой голос, положите файлы `build/audio/<id>.wav` (id из `tools/narration.json`), обновите `build/durations.json` и снова запустите `record_demo.py` и `build_video.py`.
+
+## Как перезаписать озвучку живым голосом
+
+1. Откройте `tools/narration.json`: каждый блок (`hook`, `problem`, `d1` … `cta`) — одна фраза текста.
+2. Запишите каждый блок отдельным файлом на телефон (диктофон, тихая комната, телефон в 20 см ото рта). Можно своими словами, но держите длину близкой к синтезу: видео подстраивается под длину каждого файла.
+3. Назовите файлы по ключам и положите в `submission/voice/`: `hook.m4a`, `problem.m4a`, `d1.m4a` … (подходят `.m4a`, `.wav`, `.mp3`, `.aac`). Блоки без файла озвучит синтез `say -v Milena`.
+4. Из папки `submission/` выполните: `python3 tools/make_audio.py && python3 tools/record_demo.py && python3 tools/build_video.py`. `make_audio` обрежет тишину по краям и выровняет громкость, `record_demo` перезапишет демо под новые длины.
+5. Проверьте длину: `ffprobe -v error -show_entries format=duration -of csv=p=0 pitch.mp4` — должно быть не больше 175 секунд.

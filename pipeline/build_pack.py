@@ -37,6 +37,23 @@ PARKS = {
         "short": {"kk": "Шарын", "ru": "Чарын", "en": "Charyn", "zh": "恰伦"},
         "park_story": "park_charyn",
     },
+    # third park, added to show the cost of a new pack (see README "Польза и масштаб")
+    "ilealatau": {
+        "bbox": [43.09, 76.98, 43.17, 77.12],   # pilot zone: Medeu - Shymbulak gorge
+        "ele_step": 200,
+        "name": {"kk": "Іле Алатауы: Медеу — Шымбұлақ", "ru": "Иле-Алатау: Медеу — Шымбулак",
+                 "en": "Ile-Alatau: Medeu — Shymbulak", "zh": "伊犁阿拉套：梅德乌—琼布拉克"},
+        "short": {"kk": "Іле Алатауы", "ru": "Иле-Алатау", "en": "Ile-Alatau", "zh": "伊犁阿拉套"},
+        "park_story": "park_ilealatau",
+        "demo": [
+            {"id": "medeu", "lat": 43.1577, "lon": 77.0590,
+             "label": {"kk": "Медеу маңында", "ru": "У Медеу", "en": "Near Medeu", "zh": "梅德乌附近"}},
+            {"id": "shymbulak", "lat": 43.1283, "lon": 77.0808,
+             "label": {"kk": "Шымбұлақ маңында", "ru": "У Шымбулака", "en": "Near Shymbulak", "zh": "琼布拉克附近"}},
+            {"id": "gorge", "lat": 43.1440, "lon": 77.0700,
+             "label": {"kk": "Медеу мен Шымбұлақ арасында", "ru": "Между Медеу и Шымбулаком", "en": "Between Medeu and Shymbulak", "zh": "梅德乌与琼布拉克之间"}},
+        ],
+    },
 }
 
 AMENITY = {"toilets": "toilets", "parking": "parking", "drinking_water": "drinking_water",
@@ -194,6 +211,34 @@ def elevations(points):
     return [round(_ele[k]) for k in keys]
 
 
+def sampled_elevations(pts, step):
+    """Large parks: ask the elevation API only every `step` metres (and at line ends), interpolate in between.
+    The DEM is 90 m and the graph smooths ±150 m anyway, so this costs little accuracy and ~5x fewer API calls."""
+    cum = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        cum.append(cum[-1] + hav(a, b))
+    idx, last = [0], 0.0
+    for i in range(1, len(pts) - 1):
+        if cum[i] - last >= step:
+            idx.append(i)
+            last = cum[i]
+    if len(pts) > 1:
+        idx.append(len(pts) - 1)
+    z = elevations([pts[i] for i in idx])
+    out = []
+    k = 0
+    for i in range(len(pts)):
+        while k + 1 < len(idx) and idx[k + 1] < i:
+            k += 1
+        if i == idx[k] or k + 1 >= len(idx):
+            out.append(z[k] if i == idx[k] else z[-1])
+            continue
+        a, b = idx[k], idx[k + 1]
+        f = (cum[i] - cum[a]) / ((cum[b] - cum[a]) or 1)
+        out.append(round(z[k] + f * (z[k + 1] - z[k])))
+    return out
+
+
 # ---------- routing graph (same idea as app.js) ----------
 def build_graph(trails):
     g = {}
@@ -319,8 +364,9 @@ def build(pid, cfg, content):
             w["name"] = {k: o[k] for k in ("kk", "ru", "en", "zh") if o.get(k)}
 
     # elevations: trail vertices + POIs
+    step = cfg.get("ele_step")
     for t in trails:
-        t["ele"] = elevations(t["pts"])
+        t["ele"] = elevations(t["pts"]) if not step else sampled_elevations(t["pts"], step)
         if not t["name"]:
             del t["name"]
     pe = elevations([[p["lat"], p["lon"]] for p in pois])
@@ -380,6 +426,11 @@ def build(pid, cfg, content):
             print(f"  lower->middle lake by trail: {d/1000:.2f} km")
         else:
             print("  WARNING: no trail route lower->middle")
+    elif cfg.get("demo"):
+        # generic park: demo positions from configured anchor coordinates, snapped to the trail graph
+        for d_ in cfg["demo"]:
+            q = near_trail(d_["lat"], d_["lon"])
+            demo.append({"id": d_["id"], "label": d_["label"], "lat": q[0], "lon": q[1]})
     else:
         vc = poi_by.get("w1490070181")
         vp = poi_by.get("n4447750991")

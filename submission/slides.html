@@ -48,6 +48,8 @@ td b{color:var(--spruce)}
 .ph{background:#fff3c9;border:2px dashed var(--warn);border-radius:14px;padding:18px 24px;color:#6b4a07}
 .arrow{font-size:60px;color:var(--sun);align-self:center;font-weight:700}
 .cap{font-size:24px;margin-top:14px;text-align:center}
+/* team data (submission/team.json) is injected by tools/render_slides.py; empty fields stay hidden */
+[data-team-block]{display:none}
 .cap b{color:var(--sun)}
 .box{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px 26px;font-size:26px}
 .box h4{margin:0 0 8px;font-size:28px;color:var(--spruce)}
@@ -70,8 +72,8 @@ td b{color:var(--spruce)}
       <p style="font-size:44px;line-height:1.25;margin:0 0 40px;max-width:900px;font-family:var(--serif)">Офлайн-попутчик по нацпаркам: туалет по тропе, время разворота до темноты и жалобы парку — без мобильной связи</p>
       <p style="font-size:32px;margin:0 0 14px">Прототип: <b style="color:#f0a979">jolserik.vercel.app</b></p>
       <p style="font-size:28px;margin:0 0 14px;opacity:.85">Панель парка: jolserik.vercel.app/admin.html</p>
-      <p style="font-size:28px;margin:0;opacity:.85">Код: {ССЫЛКА НА КОД}</p>
-      <div style="margin-top:auto;font-size:30px">Команда <b>{КОМАНДА}</b></div>
+      <p style="font-size:28px;margin:0;opacity:.85" data-team-block="code_url">Код: <span data-team="code_url"></span></p>
+      <div style="margin-top:auto;font-size:30px" data-team-block="team">Команда <b data-team="team"></b><span data-team-block="members" style="opacity:.85">: <span data-team="members"></span></span></div>
     </div>
     <div style="flex:.75;display:flex;align-items:center;justify-content:center;background:#183d30">
       <div class="phone" style="width:430px;border-color:#0e1f18"><img src="img/p3-toilet.png" alt=""></div>
@@ -82,21 +84,22 @@ td b{color:var(--spruce)}
 <!-- 2. Problem -->
 <section class="slide">
   <div class="kicker">Проблема</div>
-  <h2>Туристов всё больше, а в парке нет ни связи, ни понятного сервиса</h2>
+  <h2>Туристов в 7 раз больше, а связи нет и туалетов мало</h2>
   <div class="row" style="margin-bottom:34px">
-    <div class="card col"><div class="big s">8,7 млн</div><p style="margin:14px 0 6px">внутренних туристов в 2025 году (7,1 млн в 2023)</p><div class="src">TravelTrendsToday, из кейса</div></div>
-    <div class="card col"><div class="big s">+46,8%</div><p style="margin:14px 0 6px">туристов из Китая за год</p><div class="src">Astana Times, из кейса</div></div>
-    <div class="card col"><div class="big s" style="font-size:64px;line-height:84px">нет связи</div><p style="margin:14px 0 6px">на Кольсае нет <i>стабильной</i> мобильной связи; в нацпарках не хватает туалетов, копится мусор</p><div class="src">Kazinform; Azattyq Ruhy, из кейса</div></div>
+    <div class="card col"><div class="big s">×7</div><p style="margin:14px 0 6px">Кольсай: 87 662 посетителя в 2019 → <b>600 026</b> в 2025. Санузлов 8 — ~75 тыс. человек на санузел в год</p><div class="src">inform.kz 2026 (данные области); на санузел — наша оценка</div></div>
+    <div class="card col"><div class="big s">3 из 9</div><p style="margin:14px 0 6px">негативных отзывов о Кольсае в 2GIS — про туалеты (Чарын: 4 из 13)</p><div class="src">ручная разметка 772 отзывов 2GIS · docs/EVIDENCE.md</div></div>
+    <div class="card col"><div class="big s" style="font-size:64px;line-height:84px">нет связи</div><p style="margin:14px 0 6px">одна из ключевых проблем Кольсая по оценке управления туризма области; спасатели Алматы: <b>617</b> спасённых в 2025 (+56%)</p><div class="src">inform.kz 2026; ДЧС г. Алматы (город, не Кольсай)</div></div>
   </div>
   <div class="row">
     <div class="card col" style="flex:1.4;border:3px solid var(--sun)">
       <div style="display:flex;gap:34px;align-items:center">
         <div class="big">57%</div>
-        <div><b>наш расчёт:</b> 57% троп Кольсая в часе от парковки (32,4 км) — дальше 15 минут пешком от ближайшего туалета<div class="src" style="margin-top:8px">граф троп OpenStreetMap, выгрузка 25.11.2026 · evals/graph_report.md</div></div>
+        <div><b>наш расчёт:</b> 57% троп Кольсая в часе от парковки (32,4 км) — дальше 15 минут пешком от ближайшего туалета. Три новых туалета в местах, которые предлагает панель, снижают долю до <b style="color:var(--ok)">38%</b>.<div class="src" style="margin-top:8px">граф троп OpenStreetMap, выгрузка 25.11.2026 · evals/graph_report.md</div></div>
       </div>
     </div>
-    <div class="ph col" style="flex:1">{ЦИТАТА} — слова туриста, гида или сотрудника парка (если команда успеет поговорить). Пока интервью не было.</div>
+    <div class="card col" style="flex:1;font-family:var(--serif);font-size:30px" data-team-block="quotes"><span data-team="quotes"></span></div>
   </div>
+  <p class="src" style="margin-top:22px;font-size:24px">Из кейса: 8,7 млн внутренних туристов в 2025 году (TravelTrendsToday), туристов из Китая на 46,8% больше (Astana Times).</p>
   <div class="num">2</div>
 </section>
 
@@ -118,17 +121,19 @@ td b{color:var(--spruce)}
         <div class="small muted" style="margin-bottom:10px">25.11.2026, Кольсай (UTC+5), формула NOAA</div>
         <div style="display:flex;justify-content:space-between;font-size:30px;margin-bottom:12px"><span>восход <b>06:51</b></span><span style="color:var(--sun)">закат <b>16:16</b></span><span>темно в ущелье <b>15:41</b></span></div>
         <div style="height:26px;border-radius:13px;background:linear-gradient(90deg,#2c3e50 0%,#2c3e50 26%,#e9c46a 31%,#f4d58d 48%,#e9a06a 63%,#2c3e50 67%,#2c3e50 100%)"></div>
+        <div class="small muted" style="margin-top:14px">Спасатели Алматы советуют «возвращаться до темноты»: 617 спасённых в горах в 2025 году (город Алматы, inform.kz)</div>
       </div>
     </div>
     <div class="col" style="flex:1">
-      <div class="card" style="height:100%">
+      <div class="card" style="height:100%;display:flex;flex-direction:column">
         <div class="kicker" style="color:var(--spruce-2)">Второй пользователь</div>
         <p style="font-size:34px;margin:0 0 20px;font-family:var(--serif)">Администрация парка</p>
         <ul class="clean" style="font-size:28px">
           <li>Куда поставить следующие туалеты и урны, чтобы закрыть больше троп?</li>
           <li>Где копится мусор прямо сейчас — по жалобам с координатами?</li>
         </ul>
-        <div class="ph" style="margin-top:26px;font-size:22px">Гипотеза: с сотрудниками Кольсая ещё не говорили. {ИТОГ РАЗГОВОРА С ПАРКОМ}</div>
+        <div class="box" style="margin-top:26px;font-size:24px" data-team-block="park_talk"><h4>Разговор с парком</h4><span data-team="park_talk"></span></div>
+        <div class="desk" style="margin-top:auto;border-width:6px"><img src="img/a3-crop.png" alt="" style="height:330px;object-fit:cover;object-position:right top"></div>
       </div>
     </div>
   </div>
@@ -151,7 +156,7 @@ td b{color:var(--spruce)}
     <div class="col" style="flex:1.5;text-align:center">
       <div class="desk"><img src="img/a3-plus3.png" alt=""></div>
       <div class="cap"><b>Панель парка: дыры покрытия</b><br>куда поставить следующие N туалетов или урн<br><span class="muted small">плюс жалобы туристов: телефон → QR → рейнджер</span></div>
-      <p class="small muted" style="margin-top:24px">Ещё: гид и карточки «покажи водителю» на қаз / рус / eng / 中文 · пакет парка 92–162 КБ</p>
+      <p class="small muted" style="margin-top:24px">Ещё: гид и карточки «покажи водителю» на қаз / рус / eng / 中文 · пакет парка 92–428 КБ</p>
     </div>
   </div>
   <div class="num">4</div>
@@ -236,26 +241,28 @@ td b{color:var(--spruce)}
 <section class="slide">
   <div class="kicker">Польза и масштаб</div>
   <h2>14 парков, один скрипт, без сервера</h2>
-  <div class="row" style="margin-bottom:30px">
+  <div class="row" style="margin-bottom:22px">
     <div class="card col"><div class="big s">14</div><p style="margin:12px 0 4px">национальных парков в Казахстане</p><div class="src">gov.kz, Комитет лесного хозяйства</div></div>
     <div class="card col"><div class="big s">3,7 млн</div><p style="margin:12px 0 4px">посещений ООПТ в 2025 (2,8 млн в 2024)</p><div class="src">primeminister.kz</div></div>
-    <div class="card col"><div class="big s">минуты</div><p style="margin:12px 0 4px">скрипт на новый парк (OSM + высоты) + ~1 час на тексты</p><div class="src">pipeline/build_pack.py</div></div>
+    <div class="card col"><div class="big s">3-й парк</div><p style="margin:12px 0 4px">Иле-Алатау (Медеу — Шымбулак): один запуск скрипта, 260 км троп, 428 КБ; 27,6 мин — почти всё ожидание лимитов API высот</p><div class="src">pipeline/build_pack.py · дыры 77% → 60,5% при +3</div></div>
   </div>
   <div class="row">
     <div class="card col" style="flex:1.2">
       <div class="kicker" style="color:var(--spruce-2)">Кто платит <span class="tag">ГИПОТЕЗА, НЕ ПРОВЕРЯЛИ</span></div>
-      <ul class="clean" style="font-size:26px">
+      <ul class="clean" style="font-size:23px">
         <li>Туристу бесплатно</li>
         <li>Парку: панель покрытия и жалоб + пакет на 4 языках — <b>600 000 ₸ в год</b></li>
-        <li>Сравнение: одна точка биотуалета за сезон — по грубой оценке 1–3 млн ₸ (нужен прайс поставщика)</li>
+        <li>Сравнение: точка биотуалета за сезон ≈ 0,4–0,8 млн ₸ (satu.kz, без доставки в горы) — ошибка в размещении 2–3 точек дороже подписки</li>
+        <li>Деньги у парка есть: въезд 865 ₸/сутки, на Чарыне — «на санитарную очистку»; Кольсай — до ~519 млн ₸ в год (оценка)</li>
       </ul>
     </div>
     <div class="card col">
       <div class="kicker" style="color:var(--spruce-2)">Путь</div>
-      <ul class="clean" style="font-size:26px">
+      <ul class="clean" style="font-size:23px">
         <li>Пилот: Кольсай и Каинды (пакет готов)</li>
-        <li>Алматинская область: Чарын (готов), Алтын-Эмель, Иле-Алатау</li>
-        <li>Остальные парки; правки OSM от туристов и рейнджеров</li>
+        <li>Чарын и Иле-Алатау — пакеты готовы; дальше Алтын-Эмель</li>
+        <li>Канал: «офлайн-карты 9 маршрутов» Кольсая — дополняем, а не заменяем</li>
+        <li>Остальные парки; OSM дополняют туристы и рейнджеры</li>
       </ul>
     </div>
   </div>
@@ -290,14 +297,14 @@ td b{color:var(--spruce)}
     <div class="card col">
       <div class="kicker" style="color:var(--ok)">Следующие шаги</div>
       <ul class="clean" style="font-size:23px">
-        <li>Показать панель сотрудникам Кольсая {КОНТАКТ}</li>
+        <li>Показать панель сотрудникам Кольсая<span data-team-block="contact"> (<span data-team="contact"></span>)</span></li>
         <li>Пройти 3–5 маршрутов с часами и откалибровать время</li>
         <li>Пилотная неделя: рейнджеры отмечают туалеты и урны в OSM</li>
         <li>Вычитка қаз и 中文 носителями</li>
       </ul>
     </div>
   </div>
-  <p style="font-size:30px;margin:26px 0 0">Попробуйте: <b style="color:var(--sun)">jolserik.vercel.app</b> · команда {КОМАНДА}</p>
+  <p style="font-size:30px;margin:26px 0 0">Попробуйте: <b style="color:var(--sun)">jolserik.vercel.app</b><span data-team-block="team"> · команда <span data-team="team"></span></span></p>
   <div class="num">10</div>
 </section>
 

@@ -1,0 +1,9 @@
+{
+ "_help": "Заполните поля и пересоберите: python3 tools/render_slides.py && python3 tools/build_video.py. Пустое поле = блок не показывается.",
+ "team": "",
+ "members": [],
+ "code_url": "",
+ "contact": "",
+ "park_talk": "",
+ "quotes": []
+}

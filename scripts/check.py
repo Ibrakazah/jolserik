@@ -106,7 +106,7 @@ def check_pack(path):
 def main():
     packs = {}
     total_stories = 0
-    for pid in ("kolsai", "charyn"):
+    for pid in [x["id"] for x in json.loads((ROOT / "packs" / "index.json").read_text())["packs"]]:
         p = ROOT / "packs" / f"{pid}.json"
         if not p.exists():
             err(f"missing {p}")
