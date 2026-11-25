@@ -97,7 +97,7 @@ export function createMap(container, pack, opts = {}) {
   }
   drawLabels();
 
-  const poiNodes = new Map();
+  const poiNodes = new Map(), titles = [];
   for (const p of pack.pois) {
     if (!KIND_STYLE[p.kind]) continue;
     const [x, y] = proj.xy(p.lat, p.lon);
@@ -109,6 +109,7 @@ export function createMap(container, pack, opts = {}) {
       el("use", { href: "#i-" + p.kind, x: -11, y: -11, width: 22, height: 22 }, g);
       const title = el("title", {}, g);
       title.textContent = t("k_" + p.kind) + (pickName(p.names) ? ": " + pickName(p.names) : "");
+      titles.push([title, p]);
     });
     g.dataset.poi = p.id;
     g.addEventListener("keydown", (e) => { if (e.key === "Enter") opts.onPoi?.(p); });
@@ -147,7 +148,32 @@ export function createMap(container, pack, opts = {}) {
       container.style.setProperty("--mpp", s);
       updateScale();
       opts.onView?.(view);
+      clearTimeout(declutterT);
+      declutterT = setTimeout(declutter, 120);
     });
+  }
+
+  // label collisions: a label that overlaps a POI icon is nudged below it, otherwise hidden
+  let declutterT = 0;
+  function declutter() {
+    const icons = [...gPoi.children].map((g) => g.getBoundingClientRect()).filter((r) => r.width);
+    const hit = (a) => icons.some((b) => a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2);
+    const placed = [];
+    for (const g of labels) {
+      const inner = g.firstElementChild?.parentNode === g ? g : null;
+      if (!inner) continue;
+      g.style.display = "";
+      g.removeAttribute("data-shift");
+      [...g.children].forEach((c) => c.removeAttribute("transform"));
+      let r = g.getBoundingClientRect();
+      const clash = (q) => hit(q) || placed.some((b) => q.left < b.right && q.right > b.left && q.top < b.bottom && q.bottom > b.top);
+      if (clash(r)) {
+        [...g.children].forEach((c) => c.setAttribute("transform", "translate(0 22)"));
+        r = g.getBoundingClientRect();
+        if (clash(r)) { g.style.display = "none"; continue; }
+      }
+      placed.push(r);
+    }
   }
 
   // scale bar
@@ -262,7 +288,10 @@ export function createMap(container, pack, opts = {}) {
   function overlay() { return { g: gOver, el, proj, addScaled, clear: () => { scaled.splice(0, scaled.length, ...scaled.filter((s) => !gOver.contains(s.g))); gOver.innerHTML = ""; }, render }; }
   function relabel() {
     scaled.splice(0, scaled.length, ...scaled.filter((s) => !gLabel.contains(s.g)));
-    drawLabels(); render();
+    drawLabels();
+    for (const [title, p] of titles) title.textContent = t("k_" + p.kind) + (pickName(p.names) ? ": " + pickName(p.names) : "");
+    attr.textContent = (pack.source || "© OpenStreetMap contributors") + (pack.generated ? " · " + pack.generated : "");
+    render();
   }
 
   requestAnimationFrame(() => fit(ext.x0, ext.x1, ext.y0, ext.y1, 20));

@@ -5,9 +5,11 @@
 <p>Serve the project root (<code>python3 -m http.server</code>), open this page, copy each block into the named file.</p>
 <h2>tests/fixtures/js_coverage.json</h2><pre id="cov">computing…</pre>
 <h2>tests/fixtures/js_cluster_demo.json</h2><pre id="cl">computing…</pre>
+<h2>tests/fixtures/js_hero.json</h2><pre id="hero">computing…</pre>
 <script type="module">
 import * as G from "../js/graph.js";
 import * as C from "../js/cluster.js";
+import { sunTimes, naismithHours } from "../js/sun.js";
 async function sha1(text) { const b = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 12); }
 const out = { note: "Output of js/graph.js coverage() captured in the browser (tests/capture_js.html). graph_hash covers graph + facility positions.", expected: {}, graph_hash: {} };
 for (const pid of ["kolsai", "charyn"]) {
@@ -24,5 +26,26 @@ document.querySelector("#cov").textContent = JSON.stringify(out);
 const d = await (await fetch("../data/demo_reports.json")).json();
 const now = Date.parse("2026-11-25T12:00:00Z") / 1000;
 document.querySelector("#cl").textContent = JSON.stringify({ note: "Output of js/cluster.js on data/demo_reports.json with now=2026-11-25T12:00:00Z", expected: C.cluster(d.reports, now).map((c) => [c.type, c.count, c.score, C.recommend(c)]) });
+// hero numbers exactly as the app computes them (demo: lower Kolsai, 25.11.2026 08:30, goal = middle lake)
+{
+  const p = await (await fetch("../packs/kolsai.json")).json();
+  const g = G.loadGraph(p);
+  const hrs = (e) => naismithHours(e.dist, e.ascent) * 1.25;
+  const pos = p.demo_positions.find((d) => d.id === "lower");
+  const { hav } = await import("../js/geo.js");
+  const near = p.pois.filter((x) => x.kind === "toilets").sort((a, b) => hav(pos.lat, pos.lon, a.lat, a.lon) - hav(pos.lat, pos.lon, b.lat, b.lon)).slice(0, 6)
+    .map((x) => G.estimate(g, pos, x)).sort((a, b) => hrs(a) - hrs(b));
+  const goal = p.pois.find((x) => x.id === "w237179072");
+  const there = G.estimate(g, pos, goal);
+  const back = p.pois.filter((x) => x.kind === "parking").map((x) => G.estimate(g, { ...goal }, x)).sort((a, b) => hrs(a) - hrs(b))[0];
+  const sun = sunTimes(2026, 11, 25, pos.lat, pos.lon, 5);
+  const turn = sun.sunset - 35 - hrs(back) * 60, arrive = 8 * 60 + 30 + hrs(there) * 60;
+  const clock = (m) => { m = Math.round(m); return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+  const park = G.snapFacilities(g, p.pois.filter((x) => x.kind === "parking"));
+  const cov = G.coverage(g, G.snapFacilities(g, p.pois.filter((x) => x.kind === "toilets")), 15, 3, G.zoneEdges(g, park, 1));
+  document.querySelector("#hero").textContent = JSON.stringify({ note: "js/graph.js + js/sun.js, captured in the browser", hero: {
+    toilet_m: Math.round(near[0].dist / 10) * 10, toilet_min: Math.round(hrs(near[0]) * 60), turn: clock(turn), arrive: clock(arrive),
+    holes_pct: Math.round(cov.steps[0].holePct), holes_after3_pct: Math.round(cov.steps[3].holePct) } });
+}
 </script>
 </body></html>

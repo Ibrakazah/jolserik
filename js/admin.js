@@ -50,8 +50,9 @@ function toast(msg) {
 }
 
 function allReports() {
-  const own = $("#showOwn").checked ? Q.listOwn().filter((r) => !r.exported).map((r) => ({ ...r, origin: "own" })) : [];
   const imp = Q.listImported().map((r) => ({ ...r, origin: "imported" }));
+  // own reports already received via QR/file are counted once, as "imported"
+  const own = $("#showOwn").checked ? Q.listOwn().filter((r) => !r.exported && !Q.isAccepted(r)).map((r) => ({ ...r, origin: "own" })) : [];
   const demo = $("#showDemo").checked ? st.demo.map((r) => ({ ...r, origin: "demo" })) : [];
   return [...own, ...imp, ...demo].filter((r) => (r.park || "kolsai") === st.park);
 }
@@ -90,6 +91,7 @@ const fmtTime = (iso) => new Date(iso).toLocaleString(getLang() === "zh" ? "zh-C
 
 // ---------- coverage holes (main layer) ----------
 function computeCoverage() {
+  if (!st.graph) return;
   const g = st.graph;
   const parking = snapFacilities(g, st.pack.pois.filter((p) => p.kind === "parking"));
   const zone = zoneEdges(g, parking, st.zone);
@@ -98,6 +100,7 @@ function computeCoverage() {
 }
 
 function renderCoverage() {
+  if (!st.cov) return;
   const c = st.cov, step = c.steps[Math.min(st.n, c.steps.length - 1)], base = c.steps[0];
   $("#covN").textContent = st.n;
   const kindName = t(st.covKind === "toilets" ? "cov_toilets" : "cov_bins").toLowerCase();
@@ -114,6 +117,7 @@ function renderCoverage() {
 }
 
 function drawOverlay() {
+  if (!st.cov || !st.map) return;
   const ov = st.map.overlay();
   ov.clear();
   const g = st.graph, c = st.cov, covered = c.steps[Math.min(st.n, c.steps.length - 1)].covered;
@@ -233,6 +237,10 @@ async function switchPark(id) {
   st.park = id; st.sel = -1;
   const meta = st.index.packs.find((p) => p.id === id);
   try { st.pack = await loadPack(meta); } catch {
+    // reset everything that belonged to the previous park
+    st.pack = null; st.cov = null; st.graph = null; st.map = null; st.clusters = [];
+    $("#map").innerHTML = "";
+    $("#stats").innerHTML = ""; $("#covResult").innerHTML = ""; $("#covPicks").innerHTML = "";
     toast(t("pack_missing"));
     $("#hot").innerHTML = `<p class="note">${t("pack_missing")}</p><button class="btn" id="dlPack">⬇ ${t("dl_pack")}</button>`;
     $("#dlPack").onclick = async () => { try { await downloadPack(meta); switchPark(id); } catch { toast(t("pack_missing")); } };

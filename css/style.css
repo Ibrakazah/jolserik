@@ -40,7 +40,7 @@ a { color: var(--spruce-2); }
 .brand svg { width: 30px; height: 30px; flex: none; }
 .brand > span { text-align: left; }
 .brand b { display: block; font-family: var(--serif); font-size: 21px; letter-spacing: .3px; font-weight: 700; }
-.brand small { display: block; font-size: 13px; opacity: .85; line-height: 1.15; }
+.brand small { display: block; font-size: 13px; opacity: .85; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
 .top .spacer { flex: 1; }
 .net { font-size: 13px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.14); white-space: nowrap; }
 .net.off { background: #e9c46a; color: #2b2200; }
@@ -63,7 +63,7 @@ a { color: var(--spruce-2); }
   position: relative; background: var(--card); border-radius: 22px; box-shadow: var(--shadow);
   overflow: hidden; margin-bottom: 16px; border: 1px solid var(--line);
 }
-.park-art { height: 128px; display: block; width: 100%; }
+.park-art { height: 128px; display: block; width: 100%; object-fit: cover; background: #e9e3d1; }
 .park-body { padding: 14px 16px 16px; }
 .park-body h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 24px; }
 .park-meta { color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 12px; }
@@ -250,7 +250,7 @@ video.scan { width: 100%; border-radius: 12px; background: #000; }
   .net.off { display: inline-block; font-size: 13px; max-width: 86px; white-space: normal; line-height: 1.15; padding: 3px 7px; border-radius: 10px; }
   .langs button { min-width: 32px; padding: 0 5px; font-size: 13px; height: 32px; white-space: nowrap; }
   .brand b { font-size: 18px; }
-  .brand small { max-width: none; }
+  .brand small { max-width: 40vw; }
   .chips { grid-template-columns: repeat(3, 1fr); }
   .posbar { right: 62px; }
 }

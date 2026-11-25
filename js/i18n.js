@@ -10,32 +10,26 @@ const S = {
     zh: "在没有网络的国家公园：厕所、折返时间、导览",
   },
   hero_p1: {
-    kk: "соқпақпен ең жақын дәретханаға — Төменгі Көлсайдан, байланыссыз",
-    ru: "по тропе до ближайшего туалета от нижнего Кольсая — без связи",
-    en: "along the trail to the nearest toilet from lower Kolsai — offline",
-    zh: "从下科尔赛湖沿步道到最近厕所——无需网络",
+    kk: "соқпақпен ең жақын дәретханаға дейін (≈ {min} мин) — Төменгі Көлсайдан, байланыссыз",
+    ru: "по тропе до ближайшего туалета (≈ {min} мин) от нижнего Кольсая — без связи",
+    en: "along the trail to the nearest toilet (≈ {min} min) from lower Kolsai — offline",
+    zh: "从下科尔赛湖沿步道到最近厕所（约{min}分钟）——无需网络",
   },
   hero_p2: {
-    kk: "— ортаңғы көлге 08:30-да шықсаңыз, қараңғыға дейін оралу үшін кері бұрылыңыз (25.11)",
-    ru: "— развернитесь не позже, если вышли к среднему озеру в 08:30 (25.11), чтобы выйти до темноты",
-    en: "— turn back by then if you left for the middle lake at 08:30 (25 Nov) to be out before dark",
-    zh: "——若25日08:30出发去中湖，最迟此时折返才能在天黑前离开",
+    kk: "— ортаңғы көлге {date} {start}-де шықсаңыз, қараңғы түскенше оралу үшін осы уақытта кері бұрылыңыз",
+    ru: "— развернитесь не позже, если вышли к среднему озеру в {start} ({date}), чтобы выйти до темноты",
+    en: "— turn back by then if you left for the middle lake at {start} ({date}) to be out before dark",
+    zh: "——若{date} {start}出发去中湖，最迟此时折返才能在天黑前离开",
   },
   hero_p3: {
-    kk: "Көлсай соқпақтарының (тұрақтан ≤1 сағ) ең жақын дәретханадан 15 минуттан алыс (OSM)",
-    ru: "троп Кольсая (≤1 ч от парковки) дальше 15 минут от туалета — по данным OSM",
-    en: "of Kolsai trails (≤1 h from parking) are over 15 min from a toilet — OSM data",
-    zh: "的科尔赛步道（距停车场1小时内）距厕所超过15分钟——OSM数据",
+    kk: "Көлсай соқпақтарының (тұрақтан ≤1 сағ, {km} км) ең жақын дәретханадан 15 минуттан алыс; +3 дәретхана → {after}% (OSM)",
+    ru: "троп Кольсая (≤1 ч от парковки, {km} км) дальше 15 минут от туалета; +3 туалета → {after}% (данные OSM)",
+    en: "of Kolsai trails (≤1 h from parking, {km} km) are over 15 min from a toilet; +3 toilets → {after}% (OSM data)",
+    zh: "的科尔赛步道（距停车场1小时内，{km}公里）距厕所超过15分钟；增设3个厕所→{after}%（OSM数据）",
   },
-  hero_n1: { kk: "320 м", ru: "320 м", en: "320 m", zh: "320 米" },
   hero_tourist: { kk: "Мен туристпін", ru: "Я турист", en: "I'm a visitor", zh: "我是游客" },
   hero_admin: { kk: "Саябақ панелі", ru: "Панель парка", en: "Park panel", zh: "公园管理面板" },
-  tagline: {
-    kk: "Байланыссыз саябақ серігі",
-    ru: "Попутчик по нацпарку без связи",
-    en: "Your offline national-park companion",
-    zh: "无网络也能用的国家公园向导",
-  },
+  tagline: { kk: "Байланыссыз саябақ", ru: "Нацпарк без связи", en: "Parks, offline", zh: "离线公园向导" },
   choose_park: { kk: "Саябақты таңдаңыз", ru: "Выберите парк", en: "Choose a park", zh: "选择公园" },
   choose_hint: {
     kk: "Жолға дейін, байланыс бар жерде жүктеп алыңыз: картадан бастап гидке дейін бәрі телефонда сақталады.",
@@ -392,7 +386,8 @@ export function pickName(names) {
 export function fmtDist(m) {
   const dec = lang === "en" || lang === "zh" ? "." : ",";
   if (Math.round(m / 10) * 10 < 1000) return `${Math.round(m / 10) * 10} ${t("scale_m")}`;
-  const km = m < 10000 ? (m / 1000).toFixed(1) : String(Math.round(m / 1000));
+  const km1 = Math.round(m / 100) / 10;
+  const km = km1 < 10 ? km1.toFixed(1) : String(Math.round(m / 1000));
   return `${km.replace(".", dec)} ${t("scale_km")}`;
 }
 export function fmtDur(hours) {
@@ -403,4 +398,5 @@ export function fmtDur(hours) {
 export function applyStatic(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  root.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
 }

@@ -25,6 +25,10 @@ export function listImported() { return read(IMPORTED, []); }
 // Dedupe against already ACCEPTED reports only (the ranger's own tourist queue on the same laptop is not "received").
 const idKey = (id) => (id.startsWith("q-") ? id.slice(2) : id.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 12));
 const sig = (r) => [r.type, Math.round(r.lat * 1e5), Math.round(r.lon * 1e5), Math.floor(Date.parse(r.ts) / 60000)].join(":");
+export function isAccepted(r) {
+  const acc = listImported();
+  return acc.some((a) => idKey(a.id) === idKey(r.id) || sig(a) === sig(r));
+}
 export function importReports(reports) {
   const all = listImported();
   const seen = new Set(all.flatMap((r) => [idKey(r.id), sig(r)]));

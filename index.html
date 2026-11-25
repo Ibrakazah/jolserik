@@ -28,9 +28,9 @@
       <div class="hero">
         <h1 data-i18n="hero_title"></h1>
         <ul class="hero-points">
-          <li><b data-i18n="hero_n1">320 м</b> <span data-i18n="hero_p1"></span></li>
-          <li><b>12:54</b> <span data-i18n="hero_p2"></span></li>
-          <li><b>57%</b> <span data-i18n="hero_p3"></span></li>
+          <li><b data-hero="n1"></b> <span data-hero="p1"></span></li>
+          <li><b data-hero="n2"></b> <span data-hero="p2"></span></li>
+          <li><b data-hero="n3"></b> <span data-hero="p3"></span></li>
         </ul>
         <div class="row hero-cta">
           <a class="btn sun" href="#parkList" data-i18n="hero_tourist"></a>
@@ -56,7 +56,7 @@
             <button type="button" id="btnDemo" aria-pressed="false" data-i18n="demo_pos"></button>
           </div>
           <div class="demo-box" id="demoBox" hidden>
-            <select id="demoSel" aria-label="demo position"></select>
+            <select id="demoSel" data-i18n-aria="demo_pos"></select>
             <label><span data-i18n="demo_time"></span><input type="time" id="demoTime" value="08:30"></label>
             <label><span data-i18n="demo_date"></span><input type="date" id="demoDate" value="2026-11-25"></label>
           </div>

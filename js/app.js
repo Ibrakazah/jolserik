@@ -68,14 +68,21 @@ async function cachedPack(file) {
   try { const c = await caches.open(PACK_CACHE); return await c.match(file); } catch { return null; }
 }
 
-const ART = {
-  kolsai: `<svg class="park-art" viewBox="0 0 400 128" preserveAspectRatio="xMidYMid slice"><rect width="400" height="128" fill="#cfe3e0"/><path d="M0 80 L60 30 L100 62 L150 18 L210 70 L260 28 L320 66 L360 40 L400 60 V128 H0Z" fill="#2f6b52"/><path d="M0 98 L40 70 L80 92 L130 60 L190 96 L240 72 L300 98 L350 74 L400 90 V128 H0Z" fill="#1f4a3a"/><ellipse cx="200" cy="112" rx="150" ry="14" fill="#5fb3c2"/><circle cx="330" cy="26" r="11" fill="#e9a06a"/></svg>`,
-  charyn: `<svg class="park-art" viewBox="0 0 400 128" preserveAspectRatio="xMidYMid slice"><rect width="400" height="128" fill="#f2dcc0"/><path d="M0 50 H70 V70 H90 V40 H130 V80 H160 V48 H200 V128 H0Z" fill="#c4683a"/><path d="M200 128 V56 H240 V36 H270 V74 H300 V44 H340 V66 H400 V128Z" fill="#b5532a"/><path d="M180 128 C190 110 210 104 220 128Z" fill="#5fb3c2"/><path d="M0 92 H400 V128 H0Z" fill="#8c3d20" opacity=".55"/><circle cx="60" cy="24" r="11" fill="#e9a06a"/></svg>`,
-};
+
+// start-screen numbers are computed from the packs by pipeline/hero.py (packs/hero.json), not typed by hand
+async function renderHero() {
+  if (!st.hero) { try { st.hero = await (await fetch("packs/hero.json")).json(); } catch { return; } }
+  const h = st.hero, fill = (str) => str.replace(/\{(\w+)\}/g, (_, k) => ({ min: h.toilet_min, date: h.date, start: h.start, km: String(h.zone_km).replace(".", getLang() === "en" || getLang() === "zh" ? "." : ","), after: h.holes_after3_pct }[k] ?? ""));
+  const set = (k, v) => { const el = document.querySelector(`[data-hero="${k}"]`); if (el) el.textContent = v; };
+  set("n1", fmtDist(h.toilet_m)); set("p1", fill(t("hero_p1")));
+  set("n2", h.turn); set("p2", fill(t("hero_p2")));
+  set("n3", h.holes_pct + "%"); set("p3", fill(t("hero_p3")));
+}
 
 async function renderParks() {
+  renderHero();
   if (!st.index) {
-    try { st.index = await (await fetch("packs/index.json")).json(); } catch { $("#parkList").innerHTML = "<p>packs/index.json ?</p>"; return; }
+    try { st.index = await (await fetch("packs/index.json")).json(); } catch { $("#parkList").innerHTML = `<p class="note">${t("load_err")}</p>`; return; }
   }
   const html = [];
   for (const p of st.index.packs) {
@@ -83,7 +90,7 @@ async function renderParks() {
     let stale = false;
     if (have) { try { const c = await have.clone().json(); stale = c.build !== p.build || !c.graph; } catch { /* ignore */ } }
     const n = Object.entries(p.counts).filter(([k]) => k !== "peak" && k !== "lake").reduce((s, [, v]) => s + v, 0);
-    html.push(`<article class="park-card" data-id="${p.id}">${ART[p.id] || ""}
+    html.push(`<article class="park-card" data-id="${p.id}"><img class="park-art" src="packs/${p.id}-preview.svg" alt="" loading="lazy">
       <div class="park-body"><h2>${esc(pick(p.name))}</h2>
       <div class="park-meta"><span>${iconSVG("toilets", 16)} ${p.counts.toilets || 0}</span><span>${iconSVG("parking", 16)} ${p.counts.parking || 0}</span><span>${iconSVG("viewpoint", 16)} ${p.counts.viewpoint || 0}</span>
       <span>${n} ${t("pois")} · ${p.stories} ${t("stories_n")}</span><span>${(p.bytes / 1024).toFixed(0)} ${t("kb")} · OSM ${p.generated}</span></div>
@@ -305,7 +312,7 @@ function renderNear() {
       body = `<div class="list">${list.map(({ p, d, b, e, h }) => {
         const main = e.method === "trail" ? `${fmtDist(e.dist)} ${t("by_trail_time")}` : t("no_path");
         const sub = `${t("straight")} ${fmtDist(d)}${p.kind === "spring" ? " · " + t("spring_note") : ""}`;
-        return `<button class="item ${p.id === st.nearSel ? "active" : ""}" data-id="${p.id}">${iconSVG(p.kind, 34)}<span><span class="t1">${esc(pickName(p.names) || t("k_" + p.kind))}</span><br><span class="t2">${esc(main)} · ${arrow(b)} ${esc(sub)}</span></span><span class="dist">≈ ${fmtDur(h)}<small>${t("walk")}</small></span></button>`;
+        return `<button class="item ${p.id === st.nearSel ? "active" : ""}" data-id="${p.id}">${iconSVG(p.kind, 34)}<span><span class="t1">${esc(pickName(p.names) || t("k_" + p.kind))}</span><br><span class="t2">${esc(main)} · ${arrow(b)} ${esc(sub)}</span></span><span class="dist">≈ ${fmtDur(h)}<small>${e.ascent >= 5 ? `↑${Math.round(e.ascent)} ${t("scale_m")} ${t("ascent")}` : t("walk")}</small></span></button>`;
       }).join("")}</div><p class="note">${t("estimate_note")}${seasonFactor(nowAlmaty().m) > 1 ? " ❄ " + t("winter") + "." : ""}</p>`;
     }
   }
@@ -486,7 +493,7 @@ function openPoi(p) {
     if (a === "map") st.map.centerOn(p.lat, p.lon, 3);
     if (a === "missing") {
       Q.addOwn({ id: Q.uuid(), park: st.pack.id, type: "missing", poi: p.id, lat: p.lat, lon: p.lon, ts: new Date().toISOString(),
-        note: `${t("k_" + p.kind)}${p.name ? " " + p.name : ""}`.slice(0, 60), demo: false, src: "poi" });
+        note: `${t("k_" + p.kind)}${pickName(p.names) ? " " + pickName(p.names) : ""}`.slice(0, 60), demo: false, src: "poi" });
       toast(t("missing_saved"));
       if (st.tab === "report") renderReport();
       return;
@@ -572,7 +579,7 @@ function renderAll() {
   applyStatic();
   renderLangs();
   renderNet();
-  $("#parkTitle").textContent = st.pack ? pick(st.pack.name) : t("tagline");
+  $("#parkTitle").textContent = st.pack ? pick(st.pack.short || st.pack.name) : t("tagline");
   document.title = st.pack ? `${pick(st.pack.name)} · Jolserik` : "Jolserik";
   if (st.pack) {
     fillDemoSelect();

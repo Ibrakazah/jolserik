@@ -27,12 +27,14 @@ PARKS = {
         "bbox": [42.88, 78.22, 43.03, 78.52],
         "name": {"kk": "Көлсай көлдері мен Қайыңды", "ru": "Кольсай и Каинды",
                  "en": "Kolsai Lakes & Kaindy", "zh": "科尔赛湖与凯恩迪湖"},
+        "short": {"kk": "Көлсай · Қайыңды", "ru": "Кольсай · Каинды", "en": "Kolsai · Kaindy", "zh": "科尔赛 · 凯恩迪"},
         "park_story": "park_kolsai",
     },
     "charyn": {
         "bbox": [43.30, 78.95, 43.42, 79.15],
         "name": {"kk": "Шарын шатқалы", "ru": "Чарынский каньон",
                  "en": "Charyn Canyon", "zh": "恰伦峡谷"},
+        "short": {"kk": "Шарын", "ru": "Чарын", "en": "Charyn", "zh": "恰伦"},
         "park_story": "park_charyn",
     },
 }
@@ -425,7 +427,7 @@ def build(pid, cfg, content):
         "source": "© OpenStreetMap contributors (ODbL)",
         "source_url": "https://www.openstreetmap.org/copyright",
         "elevation_source": "Open-Meteo Elevation API (Copernicus DEM GLO-90)",
-        "name": cfg["name"], "bbox": box,
+        "name": cfg["name"], "short": cfg["short"], "bbox": box,
         "center": [r5((max(s, min(lats)) + min(n, max(lats))) / 2), r5((max(w_, min(lons)) + min(e_, max(lons))) / 2)],
         "water": water, "rivers": rivers, "trails": trails, "pois": pois, "stories": stories,
         "rules": content["rules"][pid], "trash": content["trash"], "demo_positions": demo,
@@ -444,6 +446,43 @@ def build(pid, cfg, content):
     return pack
 
 
+def write_preview(pid):
+    """Tiny SVG thumbnail of the pack (water, rivers, trails) for the park picker."""
+    pk = json.loads((ROOT / "packs" / f"{pid}.json").read_text())
+    s_, w_, n_, e_ = pk["bbox"]
+    pts = [p for t in pk["trails"] for p in t["pts"]]
+    lat0, lon0 = pk["center"]
+    k = math.cos(math.radians(lat0))
+    xs = [(p[1] - lon0) * k for p in pts]
+    ys = [-(p[0] - lat0) for p in pts]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    W, H = 400, 128
+    sc = min(W / (x1 - x0), H / (y1 - y0)) * 0.92
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+
+    def xy(p):
+        return f"{W / 2 + ((p[1] - lon0) * k - cx) * sc:.1f},{H / 2 + (-(p[0] - lat0) - cy) * sc:.1f}"
+
+    def line(ps, step=1):
+        ps = ps[::step] + ([ps[-1]] if (len(ps) - 1) % step else [])
+        return "M" + " L".join(xy(p) for p in ps)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">',
+           f'<rect width="{W}" height="{H}" fill="#e9e3d1"/>']
+    for r in pk.get("rivers", []):
+        out.append(f'<path d="{line(r["pts"])}" fill="none" stroke="#74b6c4" stroke-width="2"/>')
+    for t in pk["trails"]:
+        col = "#fffaf0" if t["kind"] == "road" else "#a5432a"
+        out.append(f'<path d="{line(t["pts"], 2)}" fill="none" stroke="{col}" stroke-width="{1.6 if t["kind"] == "road" else 1.1}"/>')
+    for w in pk["water"]:
+        for ring in w["rings"]:
+            out.append(f'<path d="{line(ring)}Z" fill="#7cc6d3" stroke="#4f9fb0" stroke-width=".6"/>')
+    for p in pk["pois"]:
+        if p["kind"] == "toilets":
+            out.append(f'<circle cx="{xy((p["lat"], p["lon"])).split(",")[0]}" cy="{xy((p["lat"], p["lon"])).split(",")[1]}" r="3" fill="#7b4fa3" stroke="#fff" stroke-width="1"/>')
+    out.append("</svg>")
+    (ROOT / "packs" / f"{pid}-preview.svg").write_text("".join(out))
+
+
 def main():
     content = json.loads(CONTENT.read_text())
     index = []
@@ -456,6 +495,11 @@ def main():
                       "bytes": (ROOT / "packs" / f"{pid}.json").stat().st_size, "generated": pk["generated"], "build": pk["build"],
                       "counts": counts, "stories": len(pk["stories"]), "center": pk["center"]})
     (ROOT / "packs" / "index.json").write_text(json.dumps({"packs": index}, ensure_ascii=False, indent=1))
+    # start-screen numbers and small map previews come from the packs, not from hand-typed text
+    import hero
+    (ROOT / "packs" / "hero.json").write_text(json.dumps(hero.compute(), ensure_ascii=False, indent=1))
+    for pid in PARKS:
+        write_preview(pid)
     # index.json is part of the service-worker shell: refresh sw.js VERSION
     import subprocess
     subprocess.run([sys.executable, str(ROOT / "scripts" / "bump_sw.py")], check=True)
