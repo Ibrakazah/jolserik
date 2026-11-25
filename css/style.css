@@ -237,3 +237,15 @@ code.blob { display: block; word-break: break-all; font-size: 11px; background: 
 .cl-text { font: 800 12px var(--sans); fill: #fff; pointer-events: none; }
 .cl-sel { fill: none; stroke: var(--ink); stroke-width: 3; vector-effect: non-scaling-stroke; }
 video.scan { width: 100%; border-radius: 12px; background: #000; }
+
+/* ---------- narrow phones (360 px) ---------- */
+@media (max-width: 520px) {
+  .top { gap: 6px; padding: 8px 8px; }
+  .net { display: none; }
+  .net.off { display: inline-block; font-size: 11px; max-width: 86px; white-space: normal; line-height: 1.15; padding: 3px 7px; border-radius: 10px; }
+  .langs button { min-width: 32px; padding: 0 5px; font-size: 13px; height: 32px; }
+  .brand b { font-size: 18px; }
+  .brand small { max-width: 34vw; }
+  .chips { grid-template-columns: repeat(3, 1fr); }
+  .posbar { right: 62px; }
+}
