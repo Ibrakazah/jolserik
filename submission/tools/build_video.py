@@ -8,7 +8,7 @@ M = json.load(open("build/rec/marks.json"))
 PAD, LEAD = 0.8, 0.25
 os.makedirs("build/seg", exist_ok=True); os.makedirs("build/cap", exist_ok=True)
 CAP = {
- "hook": ("", "Нет связи.<br>Туалет —&nbsp;320&nbsp;м", "по тропе · ≈ 10 мин · нижний Кольсай, 08:30"),
+ "hook": ("", "Закат 16:16,<br>в ущелье —&nbsp;15:41", "связи нет · когда повернуть назад?<br>Жолсерик скажет без интернета"),
  "d1": ("1", "Скачать парк заранее", "162 КБ, пока есть связь. Дальше — режим полёта"),
  "d2": ("2", "Демо-позиция", "у нижнего Кольсая · 25.11.2026 · 08:30"),
  "d3": ("3", "Туалет по тропе", "320 м · ≈ 10 мин · ↑33 м подъёма<br>по прямой было бы 120 м"),
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     pg.set_content(f"""<html><body style="margin:0;width:1920px;height:1080px;background:#f4f0e6;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;color:#1b2822">
 <div><svg viewBox="0 0 64 64" width="220" height="220"><circle cx="32" cy="32" r="30" fill="#1f4a3a"/><path d="M8 44 L24 22 L32 32 L40 18 L56 44 Z" fill="#2f6b52"/><path d="M14 46 C24 40 40 52 52 46" stroke="#7cc6d3" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="46" cy="16" r="5" fill="#e9a06a"/></svg>
 <div style="font-family:'Iowan Old Style',Palatino,Georgia,serif;font-weight:700;font-size:150px;color:#1f4a3a;line-height:1.05">Jolserik</div>
-<div style="font-size:40px;margin:14px 0 30px">Офлайн-попутчик по нацпаркам · ищем парк для пилота</div>
+<div style="font-size:40px;margin:14px 0 30px">Пишем в дирекцию Кольсая: бесплатный пилот на сезон 2027</div>
 <div style="font-size:56px;font-weight:700;color:#d9692f">jolserik.vercel.app</div>{who}</div></body></html>""")
     pg.screenshot(path="build/cap/end.png")
     b.close()
