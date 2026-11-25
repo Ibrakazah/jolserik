@@ -32,8 +32,8 @@ def mins(s):
 def test_reference_values():
     for name, day, lat, lon, rise, sset in CASES:
         r, noon, s = sun_times(*day, lat, lon, 5)
-        assert abs(r - mins(rise)) <= 2, (name, fmt(r), rise)
-        assert abs(s - mins(sset)) <= 2, (name, fmt(s), sset)
+        assert abs(r - mins(rise)) <= 1, (name, fmt(r), rise)
+        assert abs(s - mins(sset)) <= 1, (name, fmt(s), sset)
 
 
 def test_summer_longer_than_winter():

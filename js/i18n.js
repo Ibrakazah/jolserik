@@ -3,6 +3,33 @@ export const LANGS = ["kk", "ru", "en", "zh"];
 export const LANG_LABEL = { kk: "Қаз", ru: "Рус", en: "Eng", zh: "中文" };
 
 const S = {
+  hero_title: {
+    kk: "Байланыссыз саябақта: дәретхана, кері бұрылу уақыты, гид",
+    ru: "В нацпарке без связи: туалет, время разворота, гид",
+    en: "In a national park with no signal: toilets, turnaround time, guide",
+    zh: "在没有网络的国家公园：厕所、折返时间、导览",
+  },
+  hero_p1: {
+    kk: "соқпақпен ең жақын дәретханаға — Төменгі Көлсайдан, байланыссыз",
+    ru: "по тропе до ближайшего туалета от нижнего Кольсая — без связи",
+    en: "along the trail to the nearest toilet from lower Kolsai — offline",
+    zh: "从下科尔赛湖沿步道到最近厕所——无需网络",
+  },
+  hero_p2: {
+    kk: "— ортаңғы көлге 08:30-да шықсаңыз, қараңғыға дейін оралу үшін кері бұрылыңыз (25.11)",
+    ru: "— развернитесь не позже, если вышли к среднему озеру в 08:30 (25.11), чтобы выйти до темноты",
+    en: "— turn back by then if you left for the middle lake at 08:30 (25 Nov) to be out before dark",
+    zh: "——若25日08:30出发去中湖，最迟此时折返才能在天黑前离开",
+  },
+  hero_p3: {
+    kk: "Көлсай соқпақтарының (тұрақтан ≤1 сағ) ең жақын дәретханадан 15 минуттан алыс (OSM)",
+    ru: "троп Кольсая (≤1 ч от парковки) дальше 15 минут от туалета — по данным OSM",
+    en: "of Kolsai trails (≤1 h from parking) are over 15 min from a toilet — OSM data",
+    zh: "的科尔赛步道（距停车场1小时内）距厕所超过15分钟——OSM数据",
+  },
+  hero_n1: { kk: "320 м", ru: "320 м", en: "320 m", zh: "320 米" },
+  hero_tourist: { kk: "Мен туристпін", ru: "Я турист", en: "I'm a visitor", zh: "我是游客" },
+  hero_admin: { kk: "Саябақ панелі", ru: "Панель парка", en: "Park panel", zh: "公园管理面板" },
   tagline: {
     kk: "Байланыссыз саябақ серігі",
     ru: "Попутчик по нацпарку без связи",

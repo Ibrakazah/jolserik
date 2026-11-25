@@ -1,0 +1,11 @@
+Third-party libraries bundled in this directory (downloaded unmodified from cdn.jsdelivr.net):
+
+qrcode.js — qrcode-generator 1.4.4
+  Copyright (c) 2009 Kazuhiko Arase
+  License: MIT (https://opensource.org/licenses/MIT); full notice at the top of qrcode.js.
+  "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+
+jsQR.js — jsQR 1.4.0
+  Copyright (c) cozmo (Cosmo Wolfe) and contributors
+  License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+  Source: https://github.com/cozmo/jsQR
