@@ -114,7 +114,7 @@
     --poi-toilets: #8b5db8; --poi-parking: #3b72c0; --poi-water: #1f8bb3; --poi-viewpoint: #c8642b;
     --poi-shelter: #7d6a4a; --poi-camp: #3d8a3a; --poi-info: #3b72c0; --poi-lodging: #9a6733;
     --poi-bin: #567a53; --poi-attraction: #c24a35;
-    --rt-trash: #b34f19; --rt-toilet_broken: #8b5db8; --rt-toilet_missing: #3b72c0; --rt-danger: #c24a35; --rt-other: #6a7b72; --rt-missing: #7d6a4a;
+    --rt-trash: #b34f19; --rt-toilet_broken: #8b5db8; --rt-toilet_missing: #3567b3; --rt-danger: #b8412d; --rt-other: #5d6e65; --rt-missing: #7d6a4a;
     --cov-ok: #4fcf86; --cov-bad: #ff7b66;
     --art-filter: brightness(.72) saturate(.9);
   }
@@ -173,7 +173,7 @@
     --poi-toilets: #8b5db8; --poi-parking: #3b72c0; --poi-water: #1f8bb3; --poi-viewpoint: #c8642b;
     --poi-shelter: #7d6a4a; --poi-camp: #3d8a3a; --poi-info: #3b72c0; --poi-lodging: #9a6733;
     --poi-bin: #567a53; --poi-attraction: #c24a35;
-    --rt-trash: #b34f19; --rt-toilet_broken: #8b5db8; --rt-toilet_missing: #3b72c0; --rt-danger: #c24a35; --rt-other: #6a7b72; --rt-missing: #7d6a4a;
+    --rt-trash: #b34f19; --rt-toilet_broken: #8b5db8; --rt-toilet_missing: #3567b3; --rt-danger: #b8412d; --rt-other: #5d6e65; --rt-missing: #7d6a4a;
     --cov-ok: #4fcf86; --cov-bad: #ff7b66;
     --art-filter: brightness(.72) saturate(.9);
   }
