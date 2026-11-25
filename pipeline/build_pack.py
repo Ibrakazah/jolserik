@@ -397,8 +397,16 @@ def build(pid, cfg, content):
 
 def main():
     content = json.loads(CONTENT.read_text())
+    index = []
     for pid, cfg in PARKS.items():
-        build(pid, cfg, content)
+        pk = build(pid, cfg, content)
+        counts = {}
+        for p in pk["pois"]:
+            counts[p["kind"]] = counts.get(p["kind"], 0) + 1
+        index.append({"id": pid, "name": pk["name"], "file": f"packs/{pid}.json",
+                      "bytes": (ROOT / "packs" / f"{pid}.json").stat().st_size, "generated": pk["generated"],
+                      "counts": counts, "stories": len(pk["stories"]), "center": pk["center"]})
+    (ROOT / "packs" / "index.json").write_text(json.dumps({"packs": index}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

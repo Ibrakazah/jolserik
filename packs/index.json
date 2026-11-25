@@ -1,0 +1,63 @@
+{
+ "packs": [
+  {
+   "id": "kolsai",
+   "name": {
+    "kk": "Көлсай көлдері мен Қайыңды",
+    "ru": "Кольсай и Каинды",
+    "en": "Kolsai Lakes & Kaindy",
+    "zh": "科尔赛湖与凯恩迪湖"
+   },
+   "file": "packs/kolsai.json",
+   "bytes": 95705,
+   "generated": "2026-11-25",
+   "counts": {
+    "peak": 13,
+    "camp_site": 5,
+    "viewpoint": 14,
+    "toilets": 8,
+    "parking": 6,
+    "spring": 1,
+    "waste_basket": 2,
+    "shelter": 6,
+    "guest_house": 1,
+    "information": 1,
+    "hotel": 1,
+    "cafe": 2,
+    "lake": 5
+   },
+   "stories": 5,
+   "center": [
+    42.96437,
+    78.37228
+   ]
+  },
+  {
+   "id": "charyn",
+   "name": {
+    "kk": "Шарын шатқалы",
+    "ru": "Чарынский каньон",
+    "en": "Charyn Canyon",
+    "zh": "恰伦峡谷"
+   },
+   "file": "packs/charyn.json",
+   "bytes": 57309,
+   "generated": "2026-11-25",
+   "counts": {
+    "viewpoint": 8,
+    "attraction": 3,
+    "shelter": 5,
+    "information": 1,
+    "toilets": 2,
+    "cafe": 4,
+    "camp_site": 1,
+    "parking": 2
+   },
+   "stories": 6,
+   "center": [
+    43.36,
+    79.05
+   ]
+  }
+ ]
+}

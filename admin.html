@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jolserik — панель парка</title>
+  <meta name="theme-color" content="#1f4a3a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f4f0e6"/><path d="M8 44 L24 22 L32 32 L40 18 L56 44 Z" fill="#2f6b52"/><path d="M14 46 C24 40 40 52 52 46" stroke="#2f8fa3" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="46" cy="16" r="5" fill="#d9692f"/></svg>
+      <span><b>Jolserik</b><small data-i18n="adm_title"></small></span>
+    </a>
+    <span class="spacer"></span>
+    <span class="net" id="net"></span>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+  </header>
+  <main class="admin">
+    <div class="mapwrap"><div id="map" class="map"></div>
+      <div class="posbar"><div class="seg" id="parkSeg" role="group"></div></div>
+      <div class="map-ctrl">
+        <button type="button" id="zin" aria-label="Zoom in">+</button>
+        <button type="button" id="zout" aria-label="Zoom out">−</button>
+        <button type="button" id="zall" aria-label="Whole park"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+      </div>
+    </div>
+    <aside class="side">
+      <h3 style="font-family:var(--serif);font-size:22px;margin:2px 0 4px" data-i18n="adm_title"></h3>
+      <p class="note" style="margin:0 0 12px" data-i18n="adm_sub"></p>
+      <div class="stats" id="stats"></div>
+      <label class="note" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:15px;color:var(--ink)"><input type="checkbox" id="showDemo" checked style="width:22px;height:22px"> <span data-i18n="adm_show_demo"></span> <span class="demo-flag" data-i18n="adm_demo"></span></label>
+      <div class="card">
+        <b data-i18n="adm_import"></b>
+        <div class="row">
+          <button class="btn small" id="bScan" type="button" data-i18n="adm_scan"></button>
+          <button class="btn sec small" id="bPaste" type="button" data-i18n="adm_paste"></button>
+          <label class="btn sec small" style="cursor:pointer"><span data-i18n="adm_file"></span><input type="file" id="bFile" accept=".json,application/json,.txt" hidden></label>
+          <button class="btn ghost small" id="bCsv" type="button" data-i18n="adm_csv"></button>
+        </div>
+      </div>
+      <div id="hot"></div>
+      <p class="note" data-i18n="adm_method"></p>
+      <p class="note" data-i18n="adm_demo_note"></p>
+    </aside>
+  </main>
+  <dialog id="dlg"><div class="dlg-head"><span id="dlgIcon"></span><h3 id="dlgTitle"></h3><button class="x" type="button" id="dlgX" aria-label="Close">×</button></div><div class="dlg-body" id="dlgBody"></div></dialog>
+  <script src="vendor/jsQR.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -91,6 +91,17 @@ def test_quality():
     assert recall >= 0.8 and precision >= 0.6, (recall, precision)
 
 
+def test_js_parity():
+    """Python mirror gives the same clusters as js/cluster.js (fixture captured in the browser)."""
+    fx = json.loads((ROOT / "tests" / "fixtures" / "js_cluster_demo.json").read_text())["expected"]
+    demo = json.loads((ROOT / "data" / "demo_reports.json").read_text())["reports"]
+    now = datetime(2026, 11, 25, 12, tzinfo=timezone.utc).timestamp()
+    got = [[c["type"], c["count"], c["score"], recommend(c)] for c in cluster(demo, now=now)]
+    assert len(got) == len(fx)
+    for g, e in zip(got, fx):
+        assert g[0] == e[0] and g[1] == e[1] and g[3] == e[3] and abs(g[2] - e[2]) < 0.002, (g, e)
+
+
 def test_recommend():
     assert recommend({"type": "trash", "count": 6}) == "add_bin"
     assert recommend({"type": "toilet_missing", "count": 3}) == "consider_toilet"
@@ -100,6 +111,7 @@ def test_recommend():
 if __name__ == "__main__":
     test_basic_split_by_type_and_time()
     test_recommend()
+    test_js_parity()
     rows = []
     for label, kw in [("база: 6 точек × 4–12 жалоб, шум 30, σ 40 м", {}),
                       ("сильный шум: шум 100", {"noise": 100}),
