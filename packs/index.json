@@ -70,9 +70,9 @@
     "zh": "伊犁阿拉套：梅德乌—琼布拉克"
    },
    "file": "packs/ilealatau.json",
-   "bytes": 438063,
+   "bytes": 444895,
    "generated": "2026-11-25",
-   "build": "e223411e7d",
+   "build": "4df9140363",
    "counts": {
     "peak": 32,
     "viewpoint": 23,
@@ -91,7 +91,7 @@
     "guest_house": 1,
     "lake": 1
    },
-   "stories": 1,
+   "stories": 4,
    "center": [
     43.13,
     77.05

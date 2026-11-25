@@ -238,6 +238,62 @@
     "located in Trans-Ili Alatau south of Almaty",
     "includes Big Almaty Lake and gorges near Medeu and Shymbulak"
    ]
+  },
+  "n12196452717": {
+   "title": {
+    "kk": "Медеу мұз айдыны",
+    "ru": "Каток Медеу",
+    "en": "Medeu Rink",
+    "zh": "梅德乌滑冰场"
+   },
+   "text": {
+    "kk": "Медеу — әлемдегі ең биік таулы мұз айдындарының бірі, ол 1972 жылы салынған. Айдын теңіз деңгейінен шамамен 1691 м биіктікте, Алматыдан таулы шатқалға кіре берісте орналасқан. Мұнда жиі коньки спортынан жарыстар өткен. Қала жақын болғанымен, таудағы ауа қаладан салқын әрі ауа райы тез өзгереді: жылы киім алыңыз. Одан әрі шатқалмен жоғары Шымбұлаққа қарай соқпақтар мен жол жүреді. Қоқысыңызды қоқыс жәшігіне тастаңыз.",
+    "ru": "Медеу — один из самых высокогорных катков для конькобежного спорта в мире, он построен в 1972 году. Каток лежит примерно на высоте 1691 м над уровнем моря, у входа в горное ущелье над Алматы. Здесь часто проходили соревнования по конькобежному спорту. Город рядом, но в горах прохладнее и погода меняется быстро: возьмите тёплую одежду. Дальше вверх по ущелью к Шымбулаку идут дорога и тропы. Мусор выбрасывайте в урны.",
+    "en": "Medeu is one of the highest-altitude skating rinks in the world, built in 1972. It lies at about 1,691 m above sea level, at the mouth of the mountain gorge above Almaty. Speed-skating competitions have often been held here. The city is close, but it is cooler up here and the weather changes fast, so bring warm clothes. From here a road and trails lead up the gorge towards Shymbulak. Put your trash in the bins.",
+    "zh": "梅德乌是世界上海拔最高的滑冰场之一，建于1972年。滑冰场位于海拔约1691米处，在阿拉木图上方的山谷入口。这里经常举办速度滑冰比赛。城市虽近，但山上更凉爽，天气变化也快，请带上保暖衣物。从这里沿山谷向上有道路和步道通往琼布拉克。请把垃圾扔进垃圾桶。"
+   },
+   "facts": [
+    "Medeu skating rink was built in 1972",
+    "Medeu lies at about 1691 m above sea level",
+    "It is in the mountain gorge above Almaty, at the start of the way up to Shymbulak"
+   ]
+  },
+  "n3904906094": {
+   "title": {
+    "kk": "Шымбұлақ тау шаңғысы курорты",
+    "ru": "Горнолыжный курорт Шымбулак",
+    "en": "Shymbulak Ski Resort",
+    "zh": "琼布拉克滑雪度假村"
+   },
+   "text": {
+    "kk": "Шымбұлақ — Алматы маңындағы тау шаңғысы курорты. Төменгі база шамамен 2200 м биіктікте орналасқан, бұл Медеуден едәуір биік. Жоғарыда ауа жұқа әрі суық, жазда да жылдам салқындап, жел көтерілуі мүмкін. Тау соқпақтарына шықсаңыз, жылы киім, су және байланыс болмаған жағдайда қайту уақытын алдын ала ескеріңіз. Қоқысыңызды өзіңізбен бірге алып түсіңіз.",
+    "ru": "Шымбулак — горнолыжный курорт рядом с Алматы. Нижняя база находится на высоте около 2200 м, это заметно выше Медеу. Наверху воздух разрежён и прохладен, даже летом может быстро похолодать и подняться ветер. Если выходите на горные тропы, возьмите тёплую одежду и воду и заранее рассчитайте время возвращения на случай, если пропадёт связь. Мусор уносите с собой.",
+    "en": "Shymbulak is a ski resort near Almaty. The lower base lies at about 2,200 m, noticeably higher than Medeu. The air up here is thin and cool, and even in summer it can turn cold and windy quickly. If you head onto the mountain trails, bring warm clothes and water, and plan your return time in case you lose signal. Carry your trash back down.",
+    "zh": "琼布拉克是阿拉木图附近的滑雪度假村。下部基地海拔约2200米，明显高于梅德乌。这里空气稀薄凉爽，即使在夏天也可能很快变冷、起风。如果走山间步道，请带上保暖衣物和水，并提前算好返回时间，以防失去信号。请把垃圾带下山。"
+   },
+   "facts": [
+    "Shymbulak is a ski resort near Almaty",
+    "The base of the resort is at about 2200 m above sea level",
+    "It lies higher in the gorge than Medeu"
+   ]
+  },
+  "n4316746295": {
+   "title": {
+    "kk": "Көшкінге қарсы бөгет",
+    "ru": "Селезащитная дамба",
+    "en": "Mudflow Protection Dam",
+    "zh": "防泥石流坝"
+   },
+   "text": {
+    "kk": "Медеу маңындағы селден қорғайтын бөгет Алматыны таулардан келетін сел ағынынан қорғау үшін салынған. Сел — тау өзендерінде судың, балшық пен тастың кенеттен төмен құлайтын ағыны. Бөгеттің жанында бұл жерде жаңбырдан кейін немесе қар еріген кезде өзен тез көтерілуі мүмкін екенін есте ұстаңыз. Белгіленген соқпақтан шықпаңыз, жағалау мен тік беткейлерге жақындамаңыз.",
+    "ru": "Селезащитная дамба у Медеу построена, чтобы защитить Алматы от селей, идущих с гор. Сель — это внезапный поток воды, грязи и камней в горных руслах. Рядом с дамбой помните, что после дождя или в период таяния снега река здесь может быстро подняться. Не сходите с обозначенных троп и не подходите к краю русла и крутым склонам.",
+    "en": "The mudflow protection dam near Medeu was built to protect Almaty from mudflows coming down from the mountains. A mudflow is a sudden torrent of water, mud and rocks in a mountain channel. Near the dam, remember that after rain or during snowmelt the river here can rise quickly. Stay on marked trails and keep away from the channel edge and steep slopes.",
+    "zh": "梅德乌附近的防泥石流坝是为保护阿拉木图免受山上泥石流侵袭而建。泥石流是山区河道中突然涌下的水、泥和石块。在坝附近请记住，下雨后或融雪期间这里的河水可能迅速上涨。请不要离开标记的步道，也不要靠近河道边缘和陡坡。"
+   },
+   "facts": [
+    "The dam near Medeu protects Almaty from mudflows",
+    "A mudflow is a sudden flow of water, mud and rocks in a mountain channel"
+   ]
   }
  },
  "rules": {

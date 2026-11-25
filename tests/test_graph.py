@@ -1,4 +1,4 @@
-"""Graph connectivity + coverage holes. Run: python3 tests/test_graph.py  (writes evals/graph_report.md)"""
+"""Graph connectivity + coverage holes. Run: python3 tests/test_graph.py  (add --report to rewrite evals/graph_report.md)"""
 import hashlib
 import json
 import pathlib
@@ -93,6 +93,7 @@ if __name__ == "__main__":
     test_kolsai_trail_connected()
     test_coverage_monotonic()
     test_js_parity()
+    report = "--report" in sys.argv
     md = ["# Граф троп и «дыры покрытия»", "",
           "Скрипт `tests/test_graph.py`; граф строит `pipeline/graph.py` при сборке пакета, браузер использует тот же граф (`js/graph.js`).",
           "",
@@ -124,5 +125,6 @@ if __name__ == "__main__":
            "- Жадный алгоритм на каждом шаге ставит новый объект в узел графа, который закрывает больше всего непокрытых километров. Это не оптимум, но классическая (1 − 1/e)-аппроксимация задачи максимального покрытия.",
            "- Ограничения: в OSM отмечены не все туалеты и урны; часть троп в OSM не соединена (отдельные компоненты), это видно в таблице. Цифры — для планирования, а не точный аудит.",
            "- Если в браузере до цели нет пути по графу, приложение показывает «по прямой × 1,4» и пишет об этом."]
-    (ROOT / "evals" / "graph_report.md").write_text("\n".join(md) + "\n")
-    print("test_graph: OK")
+    if report:
+        (ROOT / "evals" / "graph_report.md").write_text("\n".join(md) + "\n")
+    print("test_graph: OK" + (" (report written)" if report else ""))

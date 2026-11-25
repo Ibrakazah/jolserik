@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/packs/(kolsai|charyn)\\.json",
+      "source": "/packs/(?!index\\.json)(.*)\\.json",
       "headers": [
         {
           "key": "Cache-Control",

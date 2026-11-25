@@ -536,8 +536,16 @@ def write_preview(pid):
 
 def main():
     content = json.loads(CONTENT.read_text())
+    only = sys.argv[1:]  # optional: rebuild only the listed parks, keep the others as they are
+    for pid in only:
+        if pid not in PARKS:
+            sys.exit(f"unknown park {pid}; known: {', '.join(PARKS)}")
+    old = {e["id"]: e for e in json.loads((ROOT / "packs" / "index.json").read_text())["packs"]} if only else {}
     index = []
     for pid, cfg in PARKS.items():
+        if only and pid not in only:
+            index.append(old[pid])
+            continue
         pk = build(pid, cfg, content)
         counts = {}
         for p in pk["pois"]:
