@@ -1,5 +1,6 @@
 """Assemble build/rec/*.webm + build/slides/*.png + build/audio/*.wav into pitch.mp4 (<= 2:55). Run from submission/."""
 import json, os, subprocess
+SRC = "запись с прода" if "vercel.app" in os.environ.get("JOLSERIK_URL", "vercel.app") else "запись локальной сборки, тот же код"
 from playwright.sync_api import sync_playwright
 FF = os.path.expanduser("~/.local/bin/ffmpeg")
 NARR = json.load(open("tools/narration.json")); D = json.load(open("build/durations.json"))
@@ -20,12 +21,12 @@ TPL = """<html><body style="margin:0;width:1920px;height:1080px;background:#f4f0
 <div style="font-size:30px;letter-spacing:3px;color:#d9692f;font-weight:700">ШАГ {n} · ТУРИСТ, БЕЗ СВЯЗИ</div>
 <div style="font-family:'Iowan Old Style',Palatino,Georgia,serif;font-weight:700;font-size:92px;line-height:1.05;color:#1f4a3a;margin:22px 0 30px">{t}</div>
 <div style="font-size:44px;line-height:1.3">{s}</div></div>
-<div style="position:absolute;left:980px;bottom:60px;font-size:28px;color:#5f6f66">jolserik.vercel.app · запись с прода</div>
+<div style="position:absolute;left:980px;bottom:60px;font-size:28px;color:#5f6f66">jolserik.vercel.app · {SRC}</div>
 </body></html>"""
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1920, "height": 1080})
     for k, (n, t, s) in CAP.items():
-        pg.set_content(TPL.format(n=n, t=t, s=s)); pg.screenshot(path=f"build/cap/{k}.png")
+        pg.set_content(TPL.format(n=n, t=t, s=s, SRC=SRC)); pg.screenshot(path=f"build/cap/{k}.png")
     b.close()
 
 def run(args): subprocess.run([FF, "-loglevel", "error", "-y"] + args, check=True)
