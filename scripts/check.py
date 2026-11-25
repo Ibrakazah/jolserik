@@ -145,6 +145,10 @@ def main():
             continue
         if not (ROOT / f).exists():
             err(f"sw.js caches missing file {f}")
+    # VERSION must match the current shell files, otherwise phones keep serving the old app from cache
+    import subprocess
+    if subprocess.run([sys.executable, str(ROOT / "scripts" / "bump_sw.py"), "--check"], capture_output=True).returncode:
+        err("sw.js VERSION is stale: run python3 scripts/bump_sw.py")
     # every local script/style referenced by html/js must be in the shell
     refs = set()
     for html in ROOT.glob("*.html"):

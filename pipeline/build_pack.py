@@ -456,6 +456,9 @@ def main():
                       "bytes": (ROOT / "packs" / f"{pid}.json").stat().st_size, "generated": pk["generated"], "build": pk["build"],
                       "counts": counts, "stories": len(pk["stories"]), "center": pk["center"]})
     (ROOT / "packs" / "index.json").write_text(json.dumps({"packs": index}, ensure_ascii=False, indent=1))
+    # index.json is part of the service-worker shell: refresh sw.js VERSION
+    import subprocess
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "bump_sw.py")], check=True)
 
 
 if __name__ == "__main__":

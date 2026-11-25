@@ -4,8 +4,10 @@ export const TYPES = ["trash", "toilet_broken", "toilet_missing", "danger", "oth
 const KEY = "jolserik.reports.v1";       // tourist's own reports
 const IMPORTED = "jolserik.imported.v1"; // reports imported on the ranger device
 
-const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const read = (k, d) => {
+  try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(d) ? (Array.isArray(v) ? v : d) : (v ?? d); } catch { return d; }
+};
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
 export const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
   : "r-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
@@ -19,15 +21,17 @@ export function markExported(ids) {
 export function removeOwn(id) { write(KEY, listOwn().filter((r) => r.id !== id)); }
 
 export function listImported() { return read(IMPORTED, []); }
-// same report arriving via JSON and via QR has different ids -> also dedupe by content signature
-const sig = (r) => [r.type, Math.round(r.lat * 1e4), Math.round(r.lon * 1e4), Math.floor(Date.parse(r.ts) / 60000)].join(":");
+// The same report may arrive via JSON (full id) and via QR (id "q-" + first 12 id chars, coordinates on a 1e-5 grid).
+// Dedupe against already ACCEPTED reports only (the ranger's own tourist queue on the same laptop is not "received").
+const idKey = (id) => (id.startsWith("q-") ? id.slice(2) : id.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 12));
+const sig = (r) => [r.type, Math.round(r.lat * 1e5), Math.round(r.lon * 1e5), Math.floor(Date.parse(r.ts) / 60000)].join(":");
 export function importReports(reports) {
-  const all = listImported(), mine = listOwn();
-  const seen = new Set([...all, ...mine].flatMap((r) => [r.id, sig(r)]));
+  const all = listImported();
+  const seen = new Set(all.flatMap((r) => [idKey(r.id), sig(r)]));
   let added = 0;
   for (const r of reports) {
-    if (!valid(r) || seen.has(r.id) || seen.has(sig(r))) continue;
-    all.push({ ...r, demo: false }); seen.add(r.id); seen.add(sig(r)); added++;
+    if (!valid(r) || seen.has(idKey(r.id)) || seen.has(sig(r))) continue;
+    all.push({ ...r, demo: false }); seen.add(idKey(r.id)); seen.add(sig(r)); added++;
   }
   write(IMPORTED, all);
   return added;

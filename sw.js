@@ -1,6 +1,7 @@
 // Jolserik service worker: cache-first app shell (versioned) + park packs in a separate, persistent cache.
-// Bump VERSION on every release; packs are downloaded by the page into PACKS ("Скачать для офлайна").
-const VERSION = "v2";
+// VERSION = hash of all SHELL files, written by `python3 scripts/bump_sw.py`; scripts/check.py fails if it is stale.
+// Packs are downloaded by the page into PACKS ("Скачать для офлайна") and checked against packs/index.json build hashes.
+const VERSION = "46228c23b5";
 const SHELL_CACHE = "jolserik-shell-" + VERSION;
 const PACKS = "jolserik-packs-v1";
 const SHELL = [
@@ -39,10 +40,23 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// index.json and demo data change with every data build: network-first, fall back to the cache offline
+const NETWORK_FIRST = [/\/packs\/index\.json$/, /\/data\/[^/]+\.json$/];
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
   if (req.cache === "no-store") return; // explicit pack download goes to the network
+  if (NETWORK_FIRST.some((re) => re.test(url.pathname))) {
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(SHELL_CACHE).then((c) => c.put(req, copy)); }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || Response.error()))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;

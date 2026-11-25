@@ -15,15 +15,31 @@ const R_ICON = { trash: "🗑️", toilet_broken: "🚻", toilet_missing: "📍"
 COLORS.missing = "#6b5a3e";
 
 const st = { index: null, park: "kolsai", pack: null, map: null, demo: [], clusters: [], sel: -1,
-  graph: null, covKind: "toilets", thr: 15, zone: 1, n: 3, cov: null };
+  graph: null, covKind: "toilets", thr: 15, zone: 1, n: 0, cov: null };
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 async function loadPack(meta) {
   const file = meta.file;
-  try { if ("caches" in window) { const hit = await (await caches.open(PACK_CACHE)).match(file); if (hit) { const p = await hit.json(); if (p.graph && (p.build === meta.build || !navigator.onLine)) return p; } } } catch { /* ignore */ }
-  const r = await fetch(file);
-  return r.json();
+  let cached = null;
+  try { if ("caches" in window) { const hit = await (await caches.open(PACK_CACHE)).match(file); if (hit) cached = await hit.json(); } } catch { /* ignore */ }
+  if (cached && cached.graph && (cached.build === meta.build || !navigator.onLine)) return cached;
+  try {
+    const r = await fetch(file);
+    if (!r.ok) throw new Error(String(r.status));
+    return await r.json();
+  } catch (e) {
+    if (cached && cached.graph) return cached;
+    throw e;
+  }
+}
+
+// download a pack into the offline cache from the panel itself
+async function downloadPack(meta) {
+  const r = await fetch(meta.file, { cache: "no-store" });
+  if (!r.ok) throw new Error(String(r.status));
+  const blob = await r.blob();
+  if ("caches" in window) await (await caches.open(PACK_CACHE)).put(meta.file, new Response(blob, { headers: { "Content-Type": "application/json" } }));
 }
 
 function toast(msg) {
@@ -34,7 +50,7 @@ function toast(msg) {
 }
 
 function allReports() {
-  const own = Q.listOwn().map((r) => ({ ...r, origin: "own" }));
+  const own = $("#showOwn").checked ? Q.listOwn().filter((r) => !r.exported).map((r) => ({ ...r, origin: "own" })) : [];
   const imp = Q.listImported().map((r) => ({ ...r, origin: "imported" }));
   const demo = $("#showDemo").checked ? st.demo.map((r) => ({ ...r, origin: "demo" })) : [];
   return [...own, ...imp, ...demo].filter((r) => (r.park || "kolsai") === st.park);
@@ -87,7 +103,8 @@ function renderCoverage() {
   const kindName = t(st.covKind === "toilets" ? "cov_toilets" : "cov_bins").toLowerCase();
   $("#covResult").innerHTML = `<div class="cov-big"><span class="note">${t("cov_was")}</span><b style="color:var(--bad)">${base.holePct}%</b>
     ${st.n ? `<span>→</span><span class="note">${t("cov_now")} (+${st.n})</span><b style="color:var(--ok)">${step.holePct}%</b>` : ""}</div>
-    <div class="note">${t("cov_holes")} · ${c.totalKm.toFixed(1)} ${t("scale_km")} · ${kindName} ${t("cov_in_osm")}: ${c.nSrc}</div>`;
+    <div class="note">${t("cov_holes")} · ${c.totalKm.toFixed(1)} ${t("scale_km")} · ${kindName} ${t("cov_in_osm")}: ${c.nSrc}</div>
+    ${c.nSrc === 0 ? `<p class="note" style="color:var(--bad)">${t("cov_none")}</p>` : ""}`;
   const g = st.graph;
   $("#covPicks").innerHTML = c.picks.slice(0, st.n).map((nid, k) => {
     const near = nearestNamed(g.lat[nid], g.lon[nid]);
@@ -135,7 +152,7 @@ function render() {
   const reps = allReports();
   st.clusters = cluster(reps);
   const hot = st.clusters.filter((c) => c.count >= 2 || c.type === "danger");
-  $("#stats").innerHTML = `<div><b>${reps.length}</b><span>${t("adm_reports")}</span></div><div><b>${hot.length}</b><span>${t("adm_hot")}</span></div><div><b>${reps.filter((r) => r.origin !== "demo").length}</b><span>${t("adm_imported")}</span></div>`;
+  $("#stats").innerHTML = `<div><b>${reps.length}</b><span>${t("adm_reports")}</span></div><div><b>${hot.length}</b><span>${t("adm_hot")}</span></div><div><b>${reps.filter((r) => r.origin === "imported").length}</b><span>${t("adm_imported")}</span></div>`;
   $("#hot").innerHTML = (st.clusters.length ? "" : `<p class="note">${t("adm_empty")}</p>`) + st.clusters.map((c, i) => {
     const near = nearestNamed(c.lat, c.lon);
     const where = near && near.d <= 1000 ? `${t("adm_near")} ${esc((pickName(near.p.names) || near.p.name))} · ${fmtDist(near.d)}` : `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}`;
@@ -215,7 +232,13 @@ $("#dlgX").addEventListener("click", () => $("#dlg").close());
 async function switchPark(id) {
   st.park = id; st.sel = -1;
   const meta = st.index.packs.find((p) => p.id === id);
-  st.pack = await loadPack(meta);
+  try { st.pack = await loadPack(meta); } catch {
+    toast(t("pack_missing"));
+    $("#hot").innerHTML = `<p class="note">${t("pack_missing")}</p><button class="btn" id="dlPack">⬇ ${t("dl_pack")}</button>`;
+    $("#dlPack").onclick = async () => { try { await downloadPack(meta); switchPark(id); } catch { toast(t("pack_missing")); } };
+    renderChrome();
+    return;
+  }
   st.graph = loadGraph(st.pack);
   computeCoverage();
   st.map = createMap($("#map"), st.pack, { onTapEl: (i) => { st.sel = +i; render(); document.querySelector(`.hot[data-i="${i}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }); } });
@@ -240,6 +263,7 @@ $("#langs").addEventListener("click", (e) => { const b = e.target.closest("butto
 $("#parkSeg").addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (b) switchPark(b.dataset.p); });
 $("#showDemo").addEventListener("change", render);
 $("#showReports").addEventListener("change", render);
+$("#showOwn").addEventListener("change", render);
 $("#covKind").addEventListener("click", (e) => { const b = e.target.closest("button[data-k]"); if (!b) return; st.covKind = b.dataset.k; computeCoverage(); renderChrome(); render(); });
 $("#covThr").addEventListener("change", (e) => { st.thr = +e.target.value; computeCoverage(); render(); });
 $("#covZone").addEventListener("change", (e) => { st.zone = e.target.value === "all" ? null : +e.target.value; computeCoverage(); render(); });
@@ -252,7 +276,11 @@ addEventListener("storage", render); // tourist tab on the same device saved a r
 
 (async () => {
   setLang(getLang());
-  st.index = await (await fetch("packs/index.json")).json();
+  try {
+    const r = await fetch("packs/index.json");
+    if (!r.ok) throw new Error(String(r.status));
+    st.index = await r.json();
+  } catch { toast(t("load_err")); $("#hot").innerHTML = `<p class="note">${t("pack_missing")}</p>`; return; }
   try { st.demo = (await (await fetch("data/demo_reports.json")).json()).reports.map((r) => ({ ...r, demo: true })); } catch { st.demo = []; }
   let start = "kolsai";
   try { start = localStorage.getItem("jolserik.park") || start; } catch { /* ignore */ }
