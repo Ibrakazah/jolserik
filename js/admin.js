@@ -1,6 +1,6 @@
 // Park panel. Main layer: coverage holes on the OSM trail graph + greedy placement of new toilets/bins.
 // Second layer: tourist reports (local + imported via QR/file + demo) clustered by plain rules.
-import { LANGS, LANG_LABEL, t, pick, pickName, setLang, getLang, fmtDist, applyStatic } from "./i18n.js";
+import { LANGS, LANG_LABEL, t, pick, pickName, setLang, getLang, fmtDist, applyStatic, renderNetBadge } from "./i18n.js";
 import { hav } from "./geo.js";
 import { createMap } from "./map.js";
 import { cluster, recommend } from "./cluster.js";
@@ -265,8 +265,7 @@ function renderChrome() {
   $("#covZone").innerHTML = [["1", "cov_z1"], ["2", "cov_z2"], ["all", "cov_zall"]].map(([v, k]) => `<option value="${v}" ${String(st.zone ?? "all") === v ? "selected" : ""}>${t(k)}</option>`).join("");
   $("#covThr").innerHTML = [15, 20].map((v) => `<option value="${v}" ${st.thr === v ? "selected" : ""}>${v} ${t("min")}</option>`).join("");
   $("#covSlider").value = st.n;
-  $("#net").textContent = navigator.onLine ? t("online") : t("offline");
-  $("#net").classList.toggle("off", !navigator.onLine);
+  renderNetBadge($("#net"));
 }
 $("#langs").addEventListener("click", (e) => { const b = e.target.closest("button[data-l]"); if (b) { setLang(b.dataset.l); renderChrome(); st.map?.relabel(); render(); } });
 $("#parkSeg").addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (b) switchPark(b.dataset.p); });

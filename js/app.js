@@ -1,5 +1,5 @@
 // Jolserik tourist app: park picker + offline download, SVG map, position, nearest, sunset/return, guide, reports.
-import { LANGS, LANG_LABEL, t, pick, pickName, setLang, getLang, fmtDist, fmtDur, applyStatic } from "./i18n.js";
+import { LANGS, LANG_LABEL, t, pick, pickName, setLang, getLang, fmtDist, fmtDur, applyStatic, renderNetBadge } from "./i18n.js";
 import { hav, bearing } from "./geo.js";
 import { createMap, iconSVG } from "./map.js";
 import { sunTimes, naismithHours, fmtClock } from "./sun.js";
@@ -45,9 +45,7 @@ $("#langs").addEventListener("click", (e) => {
   renderAll();
 });
 function renderNet() {
-  const on = navigator.onLine;
-  $("#net").textContent = on ? t("online") : t("offline");
-  $("#net").classList.toggle("off", !on);
+  renderNetBadge($("#net"));
 }
 addEventListener("online", () => {
   renderNet();
@@ -580,6 +578,7 @@ function renderAll() {
   renderLangs();
   renderNet();
   $("#parkTitle").textContent = st.pack ? pick(st.pack.short || st.pack.name) : t("tagline");
+  $("#parkTitle").title = st.pack ? pick(st.pack.name) : t("tagline");
   document.title = st.pack ? `${pick(st.pack.name)} · Jolserik` : "Jolserik";
   if (st.pack) {
     fillDemoSelect();

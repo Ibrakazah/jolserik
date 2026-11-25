@@ -3,7 +3,7 @@ Usage: python3 tools/capture_shots.py img   (from submission/)"""
 import os, sys, subprocess, tempfile
 from playwright.sync_api import sync_playwright
 
-URL = "https://jolserik.vercel.app/"
+URL = os.environ.get("JOLSERIK_URL", "https://jolserik.vercel.app/")  # local server for fresh code
 OUT = sys.argv[1] if len(sys.argv) > 1 else "img"
 FFMPEG = os.path.expanduser("~/.local/bin/ffmpeg")
 os.makedirs(OUT, exist_ok=True)

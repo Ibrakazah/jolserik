@@ -43,6 +43,8 @@ const S = {
   saved_offline: { kk: "Офлайн сақталған", ru: "Сохранено офлайн", en: "Saved offline", zh: "已离线保存" },
   remove: { kk: "Өшіру", ru: "Удалить", en: "Remove", zh: "删除" },
   online: { kk: "Желіде", ru: "Онлайн", en: "Online", zh: "在线" },
+  offline_mid: { kk: "Офлайн · сақталған деректер", ru: "Офлайн · сохранённые данные", en: "Offline · saved data", zh: "离线 · 已保存数据" },
+  offline_short: { kk: "Офлайн", ru: "Офлайн", en: "Offline", zh: "离线" },
   offline: { kk: "Байланыс жоқ — сақталған деректермен жұмыс істейміз", ru: "Нет связи — работаем по сохранённым данным", en: "No signal — working from saved data", zh: "无网络——使用已保存的数据" },
   pois: { kk: "нысан", ru: "точек", en: "places", zh: "个地点" },
   stories_n: { kk: "әңгіме", ru: "историй", en: "stories", zh: "个故事" },
@@ -395,6 +397,16 @@ export function fmtDur(hours) {
   const h = Math.floor(total / 60), m = total % 60;
   return h ? `${h} ${t("h")} ${m} ${t("min")}` : `${m} ${t("min")}`;
 }
+// compact network badge: icon + short text, the full sentence goes to the tooltip
+export function renderNetBadge(el) {
+  const on = navigator.onLine;
+  el.classList.toggle("off", !on);
+  el.title = on ? t("online") : t("offline");
+  el.innerHTML = on ? `<span class="net-txt">${t("online")}</span>`
+    : `<svg class="net-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h3v-3H2zM7 20h3v-7H7zM12 20h3V9h-3z" fill="currentColor" opacity=".45"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="net-txt net-long">${t("offline_mid")}</span><span class="net-txt net-short">${t("offline_short")}</span>`;
+  el.setAttribute("aria-label", el.title);
+}
+
 export function applyStatic(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });

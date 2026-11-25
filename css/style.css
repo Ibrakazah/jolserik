@@ -43,7 +43,9 @@ a { color: var(--spruce-2); }
 .brand small { display: block; font-size: 13px; opacity: .85; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
 .top .spacer { flex: 1; }
 .net { font-size: 13px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.14); white-space: nowrap; }
-.net.off { background: #e9c46a; color: #2b2200; }
+.net.off { background: #e9c46a; color: #2b2200; display: inline-flex; align-items: center; gap: 5px; }
+.net-ico { width: 16px; height: 16px; flex: none; }
+.net .net-short { display: none; }
 .langs { display: flex; background: rgba(0,0,0,.18); border-radius: 999px; padding: 3px; }
 .langs button {
   border: 0; background: none; color: #f4f0e6; min-width: 40px; height: 34px; border-radius: 999px; font-size: 14px; padding: 0 8px;
@@ -247,7 +249,9 @@ video.scan { width: 100%; border-radius: 12px; background: #000; }
 @media (max-width: 520px) {
   .top { gap: 6px; padding: 8px 8px; }
   .net { display: none; }
-  .net.off { display: inline-block; font-size: 13px; max-width: 86px; white-space: normal; line-height: 1.15; padding: 3px 7px; border-radius: 10px; }
+  .net.off { display: inline-flex; font-size: 13px; white-space: nowrap; padding: 4px 7px; border-radius: 999px; }
+  .net .net-long { display: none; }
+  .net .net-short { display: inline; }
   .langs button { min-width: 32px; padding: 0 5px; font-size: 13px; height: 32px; white-space: nowrap; }
   .brand b { font-size: 18px; }
   .brand small { max-width: 40vw; }
@@ -260,3 +264,18 @@ video.scan { width: 100%; border-radius: 12px; background: #000; }
 .cov-edge { fill: none; stroke-width: 3.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 .pick-dot { fill: var(--sun); stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .pick-txt { font: 800 13px var(--sans); fill: #fff; pointer-events: none; }
+
+/* offline badge must fit next to the language switch on 360–420 px phones */
+@media (max-width: 420px) {
+  .top { gap: 4px; padding: 8px 6px; }
+  .brand { gap: 6px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+  .brand > span { min-width: 0; overflow: hidden; }
+  .brand svg { width: 26px; height: 26px; }
+  .brand b { font-size: 17px; }
+  .brand small { max-width: none; }
+  .top .spacer { display: none; }
+  .langs { flex: none; padding: 2px; }
+  .langs button { min-width: 28px; padding: 0 4px; }
+  .net.off { flex: none; padding: 3px 6px; gap: 3px; }
+  .net-ico { width: 14px; height: 14px; }
+}

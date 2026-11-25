@@ -4,7 +4,7 @@ Writes build/rec/phone.mp4, build/rec/admin.mp4, build/rec/marks.json. Run from 
 import base64, json, os, shutil, subprocess, tempfile, time
 from playwright.sync_api import sync_playwright
 
-URL = "https://jolserik.vercel.app/"
+URL = os.environ.get("JOLSERIK_URL", "https://jolserik.vercel.app/")  # local server for fresh code
 FF = os.path.expanduser("~/.local/bin/ffmpeg")
 D = json.load(open("build/durations.json"))
 PAD = 0.8
