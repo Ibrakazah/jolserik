@@ -166,7 +166,7 @@ export function createMap(container, pack, opts = {}) {
   attr.href = "https://www.openstreetmap.org/copyright";
   attr.target = "_blank";
   attr.rel = "noopener";
-  attr.textContent = pack.source || "© OpenStreetMap contributors";
+  attr.textContent = (pack.source || "© OpenStreetMap contributors") + (pack.generated ? " · " + pack.generated : "");
   container.appendChild(attr);
 
   // ---------- interaction: pointer events (mouse + touch), wheel ----------

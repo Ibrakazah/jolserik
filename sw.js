@@ -1,6 +1,6 @@
 // Jolserik service worker: cache-first app shell (versioned) + park packs in a separate, persistent cache.
 // Bump VERSION on every release; packs are downloaded by the page into PACKS ("Скачать для офлайна").
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = "jolserik-shell-" + VERSION;
 const PACKS = "jolserik-packs-v1";
 const SHELL = [
@@ -14,7 +14,7 @@ const SHELL = [
   "js/i18n.js",
   "js/geo.js",
   "js/map.js",
-  "js/route.js",
+  "js/graph.js",
   "js/sun.js",
   "js/cluster.js",
   "js/reports.js",

@@ -11,7 +11,7 @@ from datetime import datetime
 RADIUS_M = 150
 GAP_H = 72
 DECAY_H = 72
-SEVERITY = {"danger": 3.0, "toilet_broken": 2.0, "toilet_missing": 1.5, "trash": 1.5, "other": 1.0}
+SEVERITY = {"danger": 3.0, "toilet_broken": 2.0, "toilet_missing": 1.5, "trash": 1.5, "other": 1.0, "missing": 1.0}
 
 
 def hav(a_lat, a_lon, b_lat, b_lon):
@@ -82,4 +82,6 @@ def recommend(c):
         return "consider_toilet" if n >= 3 else "signpost_toilet"
     if t == "danger":
         return "inspect_today"
+    if t == "missing":
+        return "verify_object"
     return "review_notes"

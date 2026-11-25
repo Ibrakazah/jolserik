@@ -29,9 +29,24 @@
       </div>
     </div>
     <aside class="side">
-      <h3 style="font-family:var(--serif);font-size:22px;margin:2px 0 4px" data-i18n="adm_title"></h3>
-      <p class="note" style="margin:0 0 12px" data-i18n="adm_sub"></p>
+      <h3 style="font-family:var(--serif);font-size:22px;margin:2px 0 4px" data-i18n="cov_title"></h3>
+      <p class="note" style="margin:0 0 10px" data-i18n="cov_sub"></p>
+      <div class="card">
+        <div class="seg" id="covKind" role="group" style="box-shadow:none;background:var(--paper)"></div>
+        <div class="row" style="align-items:center">
+          <label class="note"><span data-i18n="cov_thr"></span> <select id="covThr" class="sel"><option value="15">15 мин</option><option value="20">20 мин</option></select></label>
+          <label class="note"><span data-i18n="cov_zone"></span> <select id="covZone" class="sel"></select></label>
+        </div>
+        <label class="field" style="margin-top:12px"><span class="note"><span data-i18n="cov_add"></span>: <b id="covN">0</b></span>
+          <input type="range" id="covSlider" min="0" max="5" step="1" value="0" style="width:100%;height:36px"></label>
+        <div id="covResult"></div>
+        <div class="note" style="display:flex;gap:14px;margin-top:6px"><span><span style="display:inline-block;width:18px;height:5px;background:#2e7d4f;vertical-align:middle"></span> <span data-i18n="cov_legend_ok"></span></span><span><span style="display:inline-block;width:18px;height:5px;background:#c0392b;vertical-align:middle"></span> <span data-i18n="cov_legend_bad"></span></span></div>
+        <div id="covPicks"></div>
+      </div>
+
+      <h3 style="font-family:var(--serif);font-size:20px;margin:18px 0 6px" data-i18n="rep_layer"></h3>
       <div class="stats" id="stats"></div>
+      <label class="note" style="display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:15px;color:var(--ink)"><input type="checkbox" id="showReports" style="width:22px;height:22px"> <span data-i18n="rep_show"></span></label>
       <label class="note" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:15px;color:var(--ink)"><input type="checkbox" id="showDemo" checked style="width:22px;height:22px"> <span data-i18n="adm_show_demo"></span> <span class="demo-flag" data-i18n="adm_demo"></span></label>
       <div class="card">
         <b data-i18n="adm_import"></b>
@@ -39,7 +54,6 @@
           <button class="btn small" id="bScan" type="button" data-i18n="adm_scan"></button>
           <button class="btn sec small" id="bPaste" type="button" data-i18n="adm_paste"></button>
           <label class="btn sec small" style="cursor:pointer"><span data-i18n="adm_file"></span><input type="file" id="bFile" accept=".json,application/json,.txt" hidden></label>
-          <button class="btn ghost small" id="bCsv" type="button" data-i18n="adm_csv"></button>
         </div>
       </div>
       <div id="hot"></div>

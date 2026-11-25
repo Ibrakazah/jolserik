@@ -1,8 +1,8 @@
-// Report clustering — mirror of pipeline/cluster.py (tested in tests/test_cluster.py).
+// Report clustering (plain rules, not AI) — mirror of pipeline/cluster.py (tested in tests/test_cluster.py).
 import { hav } from "./geo.js";
 
 export const RADIUS_M = 150, GAP_H = 72, DECAY_H = 72;
-export const SEVERITY = { danger: 3, toilet_broken: 2, toilet_missing: 1.5, trash: 1.5, other: 1 };
+export const SEVERITY = { danger: 3, toilet_broken: 2, toilet_missing: 1.5, trash: 1.5, other: 1, missing: 1 };
 const ts = (r) => Date.parse(r.ts) / 1000;
 
 export function cluster(reports, now = Date.now() / 1000, radius = RADIUS_M, gapH = GAP_H) {
@@ -43,5 +43,6 @@ export function recommend(c) {
   if (t === "toilet_broken") return "repair_toilet";
   if (t === "toilet_missing") return n >= 3 ? "consider_toilet" : "signpost_toilet";
   if (t === "danger") return "inspect_today";
+  if (t === "missing") return "verify_object";
   return "review_notes";
 }

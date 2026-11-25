@@ -249,3 +249,9 @@ video.scan { width: 100%; border-radius: 12px; background: #000; }
   .chips { grid-template-columns: repeat(3, 1fr); }
   .posbar { right: 62px; }
 }
+.sel { min-height: 40px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; padding: 0 8px; }
+.cov-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.cov-big b { font-size: 30px; font-variant-numeric: tabular-nums; }
+.cov-edge { fill: none; stroke-width: 3.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.pick-dot { fill: var(--sun); stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.pick-txt { font: 800 12px var(--sans); fill: #fff; pointer-events: none; }

@@ -5,6 +5,7 @@ Data: © OpenStreetMap contributors (ODbL), elevation: Open-Meteo Elevation API 
 Network is used only at build time; responses are cached in pipeline/cache/.
 """
 import datetime as dt
+import hashlib
 import heapq
 import json
 import math
@@ -15,6 +16,7 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import overpass  # noqa: E402
+import graph as wgraph  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / "pipeline" / "cache"
@@ -372,6 +374,23 @@ def build(pid, cfg, content):
                                              "en": "Canyon rim viewpoint", "zh": "峡谷观景台"},
                      "lat": v[0], "lon": v[1]})
 
+    # walking graph with snapped dangling ends and smoothed elevation; trails keep only geometry for drawing
+    wg = wgraph.build(trails)
+    comps, _ = wgraph.components(wg)
+    print(f"  graph: {len(wg['nodes'])} nodes, {len(wg['edges'])} edges, {wg['connectors']} snapped ends, "
+          f"{len(comps)} components, largest {comps[0]['km']} km of {sum(c['km'] for c in comps):.1f} km")
+    for t in trails:
+        t.pop("ele", None)
+
+    # forecast points: lowest and highest of (demo positions, lakes, sights) by DEM elevation
+    cands = [{"label": d["label"], "lat": d["lat"], "lon": d["lon"]} for d in demo]
+    cands += [{"label": p["names"], "lat": p["lat"], "lon": p["lon"]} for p in pois
+              if p["kind"] in ("lake", "attraction") and p.get("names")]
+    for c, z in zip(cands, elevations([[c["lat"], c["lon"]] for c in cands])):
+        c["ele"] = z
+    cands.sort(key=lambda c: c["ele"])
+    forecast_points = [dict(cands[0], role="low"), dict(cands[-1], role="high")]
+
     lats = [p[0] for t in trails for p in t["pts"]] + [p["lat"] for p in pois]
     lons = [p[1] for t in trails for p in t["pts"]] + [p["lon"] for p in pois]
     s, w_, n, e_ = box
@@ -384,8 +403,12 @@ def build(pid, cfg, content):
         "center": [r5((max(s, min(lats)) + min(n, max(lats))) / 2), r5((max(w_, min(lons)) + min(e_, max(lons))) / 2)],
         "water": water, "rivers": rivers, "trails": trails, "pois": pois, "stories": stories,
         "rules": content["rules"][pid], "trash": content["trash"], "demo_positions": demo,
+        "phrases": content["phrases"][pid], "forecast_points": forecast_points,
+        "graph": {"nodes": wg["nodes"], "edges": wg["edges"], "snap_m": wg["snap_m"]},
     }
     out = ROOT / "packs" / f"{pid}.json"
+    body = json.dumps(pack, ensure_ascii=False, separators=(",", ":"))
+    pack["build"] = hashlib.sha1(body.encode()).hexdigest()[:10]  # lets the app detect a stale offline copy
     out.write_text(json.dumps(pack, ensure_ascii=False, separators=(",", ":")))
     kinds = {}
     for p in pois:
@@ -404,7 +427,7 @@ def main():
         for p in pk["pois"]:
             counts[p["kind"]] = counts.get(p["kind"], 0) + 1
         index.append({"id": pid, "name": pk["name"], "file": f"packs/{pid}.json",
-                      "bytes": (ROOT / "packs" / f"{pid}.json").stat().st_size, "generated": pk["generated"],
+                      "bytes": (ROOT / "packs" / f"{pid}.json").stat().st_size, "generated": pk["generated"], "build": pk["build"],
                       "counts": counts, "stories": len(pk["stories"]), "center": pk["center"]})
     (ROOT / "packs" / "index.json").write_text(json.dumps({"packs": index}, ensure_ascii=False, indent=1))
 

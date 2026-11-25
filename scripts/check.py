@@ -142,7 +142,8 @@ def main():
             err(f"{r} is used but not in sw.js SHELL")
 
     # no external URLs in our html/js/css (vendor/ excluded: license comments); OSM attribution links allowed
-    allowed = ("https://www.openstreetmap.org/copyright", "http://www.w3.org/2000/svg")
+    allowed = ("https://www.openstreetmap.org/copyright", "http://www.w3.org/2000/svg",
+               "https://api.open-meteo.com/v1/forecast")  # forecast is fetched only while online, cached with a timestamp
     for f in [*ROOT.glob("*.html"), *ROOT.glob("js/*.js"), *ROOT.glob("css/*.css"), ROOT / "sw.js", ROOT / "manifest.webmanifest"]:
         for url in re.findall(r"https?://[^\s\"'`)<>]+", f.read_text()):
             if not url.startswith(allowed):
