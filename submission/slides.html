@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Jolserik — презентация</title>
+<style>
+:root{
+  --paper:#f4f0e6; --paper-2:#ebe4d3; --card:#fffdf8; --ink:#1b2822; --muted:#5f6f66; --line:#d9d0bc;
+  --spruce:#1f4a3a; --spruce-2:#2f6b52; --lake:#2f8fa3; --sun:#d9692f; --ok:#2e7d4f; --bad:#b5432f; --warn:#b97f12;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","PingFang SC",sans-serif;
+}
+@page{size:1920px 1080px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#cfc8b6}
+body{font-family:var(--sans);color:var(--ink);font-size:26px;line-height:1.35}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden;background:var(--paper);padding:84px 110px 70px;margin:0 auto 30px;page-break-after:always;break-after:page;display:flex;flex-direction:column}
+@media print{body{background:none}.slide{margin:0}}
+h1,h2{font-family:var(--serif);font-weight:700;margin:0 0 34px;letter-spacing:-.5px}
+h1{font-size:118px;line-height:1;color:var(--spruce)}
+h2{font-size:60px;line-height:1.1;color:var(--spruce)}
+.kicker{font-size:24px;letter-spacing:2px;text-transform:uppercase;color:var(--sun);font-weight:700;margin-bottom:14px}
+.num{position:absolute;right:56px;bottom:34px;font-size:22px;color:var(--muted)}
+.brandbar{position:absolute;left:110px;bottom:34px;font-size:22px;color:var(--muted);display:flex;gap:10px;align-items:center}
+.brandbar svg{width:28px;height:28px}
+.row{display:flex;gap:44px}
+.col{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px 34px;box-shadow:0 1px 2px rgba(30,40,30,.06),0 8px 24px rgba(30,40,30,.07)}
+.big{font-family:var(--serif);font-weight:700;font-size:84px;line-height:1;color:var(--sun)}
+.big.g{color:var(--ok)} .big.s{color:var(--spruce)}
+.muted{color:var(--muted)}
+.small{font-size:22px}
+.src{font-size:22px;color:var(--muted)}
+.phone{border-radius:36px;border:10px solid #17231d;background:#17231d;overflow:hidden;box-shadow:0 18px 40px rgba(20,30,25,.25)}
+.phone img{display:block;width:100%}
+.desk{border-radius:16px;border:8px solid #17231d;overflow:hidden;box-shadow:0 18px 40px rgba(20,30,25,.25)}
+.desk img{display:block;width:100%}
+.pill{display:inline-block;background:var(--spruce);color:var(--paper);border-radius:999px;padding:8px 22px;font-weight:700}
+.tag{display:inline-block;background:#f2e2b9;color:#6b4a07;border-radius:8px;padding:2px 10px;font-size:20px;font-weight:700;vertical-align:middle}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{margin:0 0 18px;padding-left:34px;position:relative}
+ul.clean li:before{content:"";position:absolute;left:0;top:14px;width:14px;height:14px;border-radius:50%;background:var(--sun)}
+table{border-collapse:collapse;width:100%;font-size:27px}
+th,td{text-align:left;padding:13px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:22px;color:var(--muted);font-weight:600}
+td b{color:var(--spruce)}
+.yes{color:var(--ok);font-weight:700} .no{color:var(--bad)} .part{color:var(--warn)}
+.ph{background:#fff3c9;border:2px dashed var(--warn);border-radius:14px;padding:18px 24px;color:#6b4a07}
+.arrow{font-size:60px;color:var(--sun);align-self:center;font-weight:700}
+.cap{font-size:24px;margin-top:14px;text-align:center}
+.cap b{color:var(--sun)}
+.box{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px 26px;font-size:26px}
+.box h4{margin:0 0 8px;font-size:28px;color:var(--spruce)}
+.box.ai{border-color:var(--sun);background:#fbeee4}
+.flow{display:flex;align-items:center;gap:18px}
+.flow .arrow{font-size:44px}
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide" style="background:var(--spruce);color:var(--paper);padding:0">
+  <div class="row" style="height:100%;gap:0">
+    <div style="flex:1.25;padding:120px 0 80px 120px;display:flex;flex-direction:column">
+      <div class="kicker" style="color:#f0a979">Órleu Hack 2026 · Кейс 2 «Путешествие по Казахстану»</div>
+      <div style="display:flex;align-items:center;gap:30px;margin:10px 0 30px">
+        <svg viewBox="0 0 64 64" width="120" height="120"><circle cx="32" cy="32" r="30" fill="#f4f0e6"/><path d="M8 44 L24 22 L32 32 L40 18 L56 44 Z" fill="#2f6b52"/><path d="M14 46 C24 40 40 52 52 46" stroke="#2f8fa3" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="46" cy="16" r="5" fill="#d9692f"/></svg>
+        <h1 style="color:var(--paper);margin:0;font-size:140px">Jolserik</h1>
+      </div>
+      <p style="font-size:44px;line-height:1.25;margin:0 0 40px;max-width:900px;font-family:var(--serif)">Офлайн-попутчик по нацпаркам: туалет по тропе, время разворота до темноты и жалобы парку — без мобильной связи</p>
+      <p style="font-size:32px;margin:0 0 14px">Прототип: <b style="color:#f0a979">jolserik.vercel.app</b></p>
+      <p style="font-size:28px;margin:0 0 14px;opacity:.85">Панель парка: jolserik.vercel.app/admin.html</p>
+      <p style="font-size:28px;margin:0;opacity:.85">Код: {ССЫЛКА НА КОД}</p>
+      <div style="margin-top:auto;font-size:30px">Команда <b>{КОМАНДА}</b></div>
+    </div>
+    <div style="flex:.75;display:flex;align-items:center;justify-content:center;background:#183d30">
+      <div class="phone" style="width:430px;border-color:#0e1f18"><img src="img/p3-toilet.png" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <div class="kicker">Проблема</div>
+  <h2>Туристов всё больше, а в парке нет ни связи, ни понятного сервиса</h2>
+  <div class="row" style="margin-bottom:34px">
+    <div class="card col"><div class="big s">8,7 млн</div><p style="margin:14px 0 6px">внутренних туристов в 2025 году (7,1 млн в 2023)</p><div class="src">TravelTrendsToday, из кейса</div></div>
+    <div class="card col"><div class="big s">+46,8%</div><p style="margin:14px 0 6px">туристов из Китая за год</p><div class="src">Astana Times, из кейса</div></div>
+    <div class="card col"><div class="big s" style="font-size:64px;line-height:84px">нет связи</div><p style="margin:14px 0 6px">на Кольсае нет <i>стабильной</i> мобильной связи; в нацпарках не хватает туалетов, копится мусор</p><div class="src">Kazinform; Azattyq Ruhy, из кейса</div></div>
+  </div>
+  <div class="row">
+    <div class="card col" style="flex:1.4;border:3px solid var(--sun)">
+      <div style="display:flex;gap:34px;align-items:center">
+        <div class="big">57%</div>
+        <div><b>наш расчёт:</b> 57% троп Кольсая в часе от парковки (32,4 км) — дальше 15 минут пешком от ближайшего туалета<div class="src" style="margin-top:8px">граф троп OpenStreetMap, выгрузка 25.11.2026 · evals/graph_report.md</div></div>
+      </div>
+    </div>
+    <div class="ph col" style="flex:1">{ЦИТАТА} — слова туриста, гида или сотрудника парка (если команда успеет поговорить). Пока интервью не было.</div>
+  </div>
+  <div class="num">2</div>
+</section>
+
+<!-- 3. User and moment -->
+<section class="slide">
+  <div class="kicker">Кто и когда</div>
+  <h2>Нижний Кольсай, 25 ноября, 08:30. Связи нет.</h2>
+  <div class="row" style="flex:1">
+    <div class="col" style="flex:1.35">
+      <div class="card" style="margin-bottom:30px">
+        <p style="font-size:34px;margin:0 0 20px;font-family:var(--serif)">Турист хочет дойти до среднего озера и вернуться засветло.</p>
+        <ul class="clean" style="font-size:30px">
+          <li>Где ближайший туалет и сколько до него <b>по тропе</b>?</li>
+          <li>Во сколько повернуть назад, чтобы не идти по ущелью в темноте?</li>
+          <li>Куда сообщить про мусор, если нет сети?</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="small muted" style="margin-bottom:10px">25.11.2026, Кольсай (UTC+5), формула NOAA</div>
+        <div style="display:flex;justify-content:space-between;font-size:30px;margin-bottom:12px"><span>восход <b>06:51</b></span><span style="color:var(--sun)">закат <b>16:16</b></span><span>темно в ущелье <b>15:41</b></span></div>
+        <div style="height:26px;border-radius:13px;background:linear-gradient(90deg,#2c3e50 0%,#2c3e50 26%,#e9c46a 31%,#f4d58d 48%,#e9a06a 63%,#2c3e50 67%,#2c3e50 100%)"></div>
+      </div>
+    </div>
+    <div class="col" style="flex:1">
+      <div class="card" style="height:100%">
+        <div class="kicker" style="color:var(--spruce-2)">Второй пользователь</div>
+        <p style="font-size:34px;margin:0 0 20px;font-family:var(--serif)">Администрация парка</p>
+        <ul class="clean" style="font-size:28px">
+          <li>Куда поставить следующие туалеты и урны, чтобы закрыть больше троп?</li>
+          <li>Где копится мусор прямо сейчас — по жалобам с координатами?</li>
+        </ul>
+        <div class="ph" style="margin-top:26px;font-size:22px">Гипотеза: с сотрудниками Кольсая ещё не говорили. {ИТОГ РАЗГОВОРА С ПАРКОМ}</div>
+      </div>
+    </div>
+  </div>
+  <div class="num">3</div>
+</section>
+
+<!-- 4. Solution -->
+<section class="slide">
+  <div class="kicker">Решение</div>
+  <h2>Три функции, которые работают без сети</h2>
+  <div class="row" style="flex:1;align-items:flex-start">
+    <div class="col" style="flex:.8;text-align:center">
+      <div class="phone" style="width:330px;margin:0 auto"><img src="img/p3-toilet.png" alt=""></div>
+      <div class="cap"><b>Туалет по тропе</b><br>320 м · ≈ 10 мин, с подъёмом</div>
+    </div>
+    <div class="col" style="flex:.8;text-align:center">
+      <div class="phone" style="width:330px;margin:0 auto"><img src="img/p4-sun.png" alt=""></div>
+      <div class="cap"><b>Точка разворота</b><br>закат − 35 мин − путь назад</div>
+    </div>
+    <div class="col" style="flex:1.5;text-align:center">
+      <div class="desk"><img src="img/a3-plus3.png" alt=""></div>
+      <div class="cap"><b>Панель парка: дыры покрытия</b><br>куда поставить следующие N туалетов или урн<br><span class="muted small">плюс жалобы туристов: телефон → QR → рейнджер</span></div>
+      <p class="small muted" style="margin-top:24px">Ещё: гид и карточки «покажи водителю» на қаз / рус / eng / 中文 · пакет парка 92–162 КБ</p>
+    </div>
+  </div>
+  <div class="num">4</div>
+</section>
+
+<!-- 5. Demo in frames -->
+<section class="slide">
+  <div class="kicker">Демо-сценарий (прод, режим полёта)</div>
+  <h2 style="margin-bottom:26px">Турист → рейнджер → парк</h2>
+  <div style="display:flex;gap:16px;align-items:flex-start;flex:1">
+    <div style="width:300px;text-align:center"><div class="phone" style="border-width:8px;border-radius:28px"><img src="img/p3-toilet.png" alt=""></div><div class="cap small">1. Туалет:<br><b>320 м по тропе</b></div></div>
+    <div class="arrow" style="margin-top:220px">→</div>
+    <div style="width:300px;text-align:center"><div class="phone" style="border-width:8px;border-radius:28px"><img src="img/p4-sun.png" alt=""></div><div class="cap small">2. Среднее озеро:<br><b>развернитесь до 12:54</b></div></div>
+    <div class="arrow" style="margin-top:220px">→</div>
+    <div style="width:300px;text-align:center"><div class="phone" style="border-width:8px;border-radius:28px"><img src="img/p6-qr.png" alt=""></div><div class="cap small">3. Жалоба на мусор<br><b>QR рейнджеру</b></div></div>
+    <div class="arrow" style="margin-top:220px">→</div>
+    <div style="flex:1;text-align:center"><div class="desk" style="margin-top:40px"><img src="img/a3-crop.png" alt=""></div><div class="cap small">4. Панель: жалоба в горячей точке;<br><b>+3 туалета: 57% → 38%</b> троп далеко от туалета</div></div>
+  </div>
+  <div class="num">5</div>
+</section>
+
+<!-- 6. How it works -->
+<section class="slide">
+  <div class="kicker">Как это работает</div>
+  <h2>Данные собираются заранее, считает телефон</h2>
+  <div class="flow" style="margin-bottom:26px">
+    <div class="box" style="flex:1"><h4>OpenStreetMap</h4>тропы, туалеты, парковки, озёра (Overpass, 25.11.2026)</div>
+    <div class="box" style="flex:1"><h4>Open-Meteo</h4>высоты Copernicus DEM 90 м; прогноз на 3 дня</div>
+    <div class="box ai" style="flex:1"><h4>ИИ (только контент)</h4>11 историй, правила, карточки 中文; второй агент проверил факты</div>
+    <div class="arrow">→</div>
+    <div class="box" style="flex:1.1"><h4>Сборка пакета (Python)</h4>граф троп: 1747 узлов, высоты, гид → <b>162 КБ</b></div>
+  </div>
+  <div class="flow">
+    <div class="box" style="flex:1.5"><h4>Телефон туриста (PWA, офлайн)</h4>
+      Дейкстра по графу троп, время по Нейсмиту: 4 км/ч + 1 ч на 600 м подъёма, ×1,25 ноябрь–март<br>
+      Закат по формуле NOAA, «темно» = закат − 35 мин<br>
+      Очередь жалоб в памяти телефона</div>
+    <div class="arrow">QR →</div>
+    <div class="box" style="flex:1.3"><h4>Панель парка (тоже офлайн)</h4>
+      Дыры покрытия: время до туалета от каждой тропы, жадный выбор мест для N новых<br>
+      Кластеры жалоб: тип, 150 м, 72 ч</div>
+  </div>
+  <p style="margin-top:30px;font-size:28px"><span class="pill">Честно</span>&nbsp; в самом приложении ИИ нет: маршруты, разворот, покрытие и кластеры — обычные алгоритмы. Сервера нет: хостинг статический.</p>
+  <div class="num">6</div>
+</section>
+
+<!-- 7. Evidence -->
+<section class="slide">
+  <div class="kicker">Доказательства</div>
+  <h2>Что мы проверили и с чем сравнили</h2>
+  <table>
+    <tr><th style="width:36%">Что</th><th style="width:34%">Результат</th><th>С чем сравнивали / где</th></tr>
+    <tr><td>Закат и восход, 4 случая на 3 датах</td><td><b>расхождение ≤ 1 мин</b></td><td>эталон Open-Meteo · tests/test_sun.py</td></tr>
+    <tr><td>Покрытие и выбор мест: браузер vs Python</td><td><b>24 из 24</b> совпали</td><td>две независимые реализации · tests/test_graph.py</td></tr>
+    <tr><td>Дыры покрытия, Кольсай, 15 мин</td><td><b>57,4% → 37,7%</b> при +3 туалетах</td><td>сейчас (8 туалетов в OSM) · Чарын: 50,2% → 10,7%</td></tr>
+    <tr><td>Путь до туалета: тропа vs прямая</td><td><b>320 м</b> по тропе</td><td>по прямой 120 м — «прямая» обманывает в 2,7 раза</td></tr>
+    <tr><td>Кластеры жалоб (синтетика, 7 режимов шума)</td><td>recall <b>95–100%</b>, precision <b>93–100%</b></td><td>известные горячие точки · evals/cluster_report.md</td></tr>
+    <tr><td>Факты гида (ИИ-текст)</td><td><b>47</b>: 23 подтверждены, 6 исправлены, 18 не проверены, <b>0 выдуманных</b></td><td>Википедия и открытые источники · evals/content_report.md</td></tr>
+    <tr><td>Размер пакета парка</td><td><b>162 КБ</b> и <b>92 КБ</b></td><td>цель ≤ 1,5 МБ · scripts/check.py</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:20px">Не проверено: время пути на реальных походах (коэффициенты ×1,25 и 35 мин выбраны вручную), режим полёта на телефоне — проверяем перед защитой.</p>
+  <div class="num">7</div>
+</section>
+
+<!-- 8. Comparison -->
+<section class="slide">
+  <div class="kicker">Чем лучше существующих</div>
+  <h2>Organic Maps тоже офлайн. Но он не говорит с парком</h2>
+  <table style="font-size:30px">
+    <tr><th style="width:34%"></th><th>Organic Maps / maps.me</th><th>2GIS</th><th>Jolserik</th></tr>
+    <tr><td>Туалет: путь и время по тропе</td><td class="part">поиск + пеший маршрут, вручную</td><td class="no">тропы парков почти не нанесены</td><td class="yes">одна кнопка: 320 м · ≈ 10 мин</td></tr>
+    <tr><td>Когда развернуться до темноты</td><td class="no">нет</td><td class="no">нет</td><td class="yes">закат − ущелье − путь назад</td></tr>
+    <tr><td>Жалоба туриста → парк без связи</td><td class="no">нет</td><td class="part">отзывы об организациях, нужна сеть</td><td class="yes">координата → QR → рейнджер</td></tr>
+    <tr><td>Куда поставить туалеты и урны</td><td class="no">нет</td><td class="no">нет</td><td class="yes">дыры покрытия + следующие N мест</td></tr>
+    <tr><td>Гид и карточки қаз / рус / eng / 中文</td><td class="no">нет</td><td class="no">нет</td><td class="yes">есть (перевод машинный, проверен ИИ)</td></tr>
+  </table>
+  <p style="margin-top:28px;font-size:28px">Главное отличие — вторая сторона: парк получает данные, которых у него сейчас нет.</p>
+  <div class="num">8</div>
+</section>
+
+<!-- 9. Scale -->
+<section class="slide">
+  <div class="kicker">Польза и масштаб</div>
+  <h2>14 парков, один скрипт, без сервера</h2>
+  <div class="row" style="margin-bottom:30px">
+    <div class="card col"><div class="big s">14</div><p style="margin:12px 0 4px">национальных парков в Казахстане</p><div class="src">gov.kz, Комитет лесного хозяйства</div></div>
+    <div class="card col"><div class="big s">3,7 млн</div><p style="margin:12px 0 4px">посещений ООПТ в 2025 (2,8 млн в 2024)</p><div class="src">primeminister.kz</div></div>
+    <div class="card col"><div class="big s">минуты</div><p style="margin:12px 0 4px">скрипт на новый парк (OSM + высоты) + ~1 час на тексты</p><div class="src">pipeline/build_pack.py</div></div>
+  </div>
+  <div class="row">
+    <div class="card col" style="flex:1.2">
+      <div class="kicker" style="color:var(--spruce-2)">Кто платит <span class="tag">ГИПОТЕЗА, НЕ ПРОВЕРЯЛИ</span></div>
+      <ul class="clean" style="font-size:26px">
+        <li>Туристу бесплатно</li>
+        <li>Парку: панель покрытия и жалоб + пакет на 4 языках — <b>600 000 ₸ в год</b></li>
+        <li>Сравнение: одна точка биотуалета за сезон — по грубой оценке 1–3 млн ₸ (нужен прайс поставщика)</li>
+      </ul>
+    </div>
+    <div class="card col">
+      <div class="kicker" style="color:var(--spruce-2)">Путь</div>
+      <ul class="clean" style="font-size:26px">
+        <li>Пилот: Кольсай и Каинды (пакет готов)</li>
+        <li>Алматинская область: Чарын (готов), Алтын-Эмель, Иле-Алатау</li>
+        <li>Остальные парки; правки OSM от туристов и рейнджеров</li>
+      </ul>
+    </div>
+  </div>
+  <div class="num">9</div>
+</section>
+
+<!-- 10. Tools, limits, next -->
+<section class="slide">
+  <div class="kicker">Чем сделано · ограничения · дальше</div>
+  <h2>Честно о том, что есть и чего нет</h2>
+  <div class="row" style="flex:1">
+    <div class="card col">
+      <div class="kicker" style="color:var(--spruce-2)">Инструменты</div>
+      <ul class="clean" style="font-size:23px">
+        <li><b>ИИ: Claude (Anthropic) через Claude Code</b> — код, тексты, переводы; отдельный агент проверял факты и переводы</li>
+        <li>HTML, CSS, JavaScript без фреймворков; Python 3.12, Pillow</li>
+        <li>qrcode-generator 1.4.4 (MIT), jsQR 1.4.0 (Apache-2.0)</li>
+        <li>Данные: OpenStreetMap (ODbL), Open-Meteo</li>
+        <li>Хостинг Vercel; видео: Playwright, ffmpeg, голос macOS</li>
+      </ul>
+    </div>
+    <div class="card col">
+      <div class="kicker" style="color:var(--bad)">Ограничения</div>
+      <ul class="clean" style="font-size:23px">
+        <li>Время пути — оценка, на реальных походах не калибровали</li>
+        <li>OSM неполный: на Чарыне 2 туалета и 0 урн</li>
+        <li>Жалобы — только QR или файл, без автосинхронизации</li>
+        <li>Қаз и 中文 — машинный перевод, нужна вычитка носителем</li>
+        <li>Демо-жалобы в панели синтетические (помечены)</li>
+      </ul>
+    </div>
+    <div class="card col">
+      <div class="kicker" style="color:var(--ok)">Следующие шаги</div>
+      <ul class="clean" style="font-size:23px">
+        <li>Показать панель сотрудникам Кольсая {КОНТАКТ}</li>
+        <li>Пройти 3–5 маршрутов с часами и откалибровать время</li>
+        <li>Пилотная неделя: рейнджеры отмечают туалеты и урны в OSM</li>
+        <li>Вычитка қаз и 中文 носителями</li>
+      </ul>
+    </div>
+  </div>
+  <p style="font-size:30px;margin:26px 0 0">Попробуйте: <b style="color:var(--sun)">jolserik.vercel.app</b> · команда {КОМАНДА}</p>
+  <div class="num">10</div>
+</section>
+
+</body>
+</html>
