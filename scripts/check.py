@@ -10,7 +10,7 @@ LANGS = ("kk", "ru", "en", "zh")
 POI_KINDS = {"toilets", "parking", "drinking_water", "waste_basket", "viewpoint", "camp_site", "shelter", "information",
              "cafe", "guest_house", "hotel", "spring", "peak", "lake", "attraction", "picnic_site"}
 TRAIL_KINDS = {"path", "track", "footway", "road"}
-REPORT_TYPES = {"trash", "toilet_broken", "toilet_missing", "danger", "other"}
+REPORT_TYPES = {"trash", "toilet_broken", "toilet_missing", "danger", "other", "missing"}
 MAX_PACK = 1.5 * 1024 * 1024
 errors, notes = [], []
 
@@ -85,6 +85,20 @@ def check_pack(path):
     for dp in d["demo_positions"]:
         if not i18n_ok(dp["label"]) or not ll_ok((dp["lat"], dp["lon"]), bbox, 0):
             err(f"{path.name}: bad demo position {dp.get('id')}")
+    g = d.get("graph")
+    if not g or not g.get("nodes") or not g.get("edges"):
+        err(f"{path.name}: walking graph missing")
+    else:
+        n = len(g["nodes"])
+        if not all(0 <= a < n and 0 <= b < n and L > 0 for a, b, L, _k in g["edges"]):
+            err(f"{path.name}: graph edge refers to a missing node")
+    ph = d.get("phrases", [])
+    if len(ph) < 6 or not all(x.get("zh") and x.get("kk") and x.get("ru") for x in ph):
+        err(f"{path.name}: need >= 6 phrase cards with zh/kk/ru")
+    if len(d.get("forecast_points", [])) != 2:
+        err(f"{path.name}: need low and high forecast points")
+    if not d.get("build"):
+        err(f"{path.name}: build hash missing")
     notes.append(f"{path.name}: {size / 1024:.0f} KB, pois {kinds}, stories with poi {with_poi}, trails {len(d['trails'])}")
     return d, with_poi, kinds
 
