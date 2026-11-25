@@ -143,14 +143,21 @@ def join_rings(segments):
     return rings
 
 
+def _cyr(x):
+    return any("\u0400" <= ch <= "\u04ff" for ch in x)
+
+
 def names(tags):
+    """Language-specific names; the generic `name` is used only for a language its script fits."""
+    nm = tags.get("name", "")
     out = {}
-    for lang, keys in {"kk": ["name:kk", "name"], "ru": ["name:ru", "name"], "en": ["name:en"],
-                       "zh": ["name:zh", "name:zh-Hans"]}.items():
-        for k in keys:
-            if tags.get(k):
-                out[lang] = tags[k]
-                break
+    kk = tags.get("name:kk") or (nm if _cyr(nm) else "")
+    ru = tags.get("name:ru") or (nm if _cyr(nm) else "")
+    en = tags.get("name:en") or (nm if nm and not _cyr(nm) else "")
+    zh = tags.get("name:zh") or tags.get("name:zh-Hans") or ""
+    for k, v in (("kk", kk), ("ru", ru), ("en", en), ("zh", zh)):
+        if v:
+            out[k] = v
     return out
 
 
@@ -298,6 +305,17 @@ def build(pid, cfg, content):
             pois.append({"id": w["id"], "kind": "lake", "lat": r5(c[0]), "lon": r5(c[1]),
                          "names": w["name"], "name": w["name"].get("ru") or w["name"].get("kk")})
 
+    # curated names (4 languages) and published elevations for key places: content/content.json -> poi_names
+    for p in pois:
+        o = content.get("poi_names", {}).get(p["id"])
+        if o:
+            p["names"] = {k: o[k] for k in ("kk", "ru", "en", "zh") if o.get(k)}
+            p["name"] = p["names"].get("ru") or p.get("name")
+    for w in water:
+        o = content.get("poi_names", {}).get(w["id"])
+        if o:
+            w["name"] = {k: o[k] for k in ("kk", "ru", "en", "zh") if o.get(k)}
+
     # elevations: trail vertices + POIs
     for t in trails:
         t["ele"] = elevations(t["pts"])
@@ -305,7 +323,9 @@ def build(pid, cfg, content):
             del t["name"]
     pe = elevations([[p["lat"], p["lon"]] for p in pois])
     for p, z in zip(pois, pe):
-        p["ele"] = z
+        o = content.get("poi_names", {}).get(p["id"], {})
+        # the 90 m DEM underestimates narrow valleys (upper Kolsai: DEM 2632 m vs 2850 m published)
+        p["ele"], p["ele_src"] = (o["ele"], o["ele_src"]) if o.get("ele") else (z, "dem")
     for w in water:
         if not w["name"]:
             del w["name"]
@@ -388,6 +408,12 @@ def build(pid, cfg, content):
               if p["kind"] in ("lake", "attraction") and p.get("names")]
     for c, z in zip(cands, elevations([[c["lat"], c["lon"]] for c in cands])):
         c["ele"] = z
+    # prefer published elevations of the same places (lakes) over the DEM
+    for c in cands:
+        for p in pois:
+            if p.get("ele_src", "dem") != "dem" and abs(p["lat"] - c["lat"]) < 1e-6 and abs(p["lon"] - c["lon"]) < 1e-6:
+                c["ele"] = p["ele"]
+                c["label"] = p["names"]
     cands.sort(key=lambda c: c["ele"])
     forecast_points = [dict(cands[0], role="low"), dict(cands[-1], role="high")]
 

@@ -1,6 +1,6 @@
 // Vector SVG map of a park pack: lakes, rivers, trails, POI icons, pan/zoom (mouse, wheel, touch pinch).
 import { projector } from "./geo.js";
-import { pick, t } from "./i18n.js";
+import { pick, pickName, t } from "./i18n.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs = {}, parent) => {
@@ -82,7 +82,7 @@ export function createMap(container, pack, opts = {}) {
         const [x, y] = proj.xy(p.lat, p.lon);
         const g = addScaled(gLabel, x, y, 1, (g) => {
           const tx = el("text", { class: "lbl-lake", "text-anchor": "middle", y: 4 }, g);
-          tx.textContent = pick(p.names);
+          tx.textContent = pickName(p.names);
         });
         labels.push(g);
       } else if (p.kind === "peak" && p.ele) {
@@ -90,7 +90,7 @@ export function createMap(container, pack, opts = {}) {
         labels.push(addScaled(gLabel, x, y, 1, (g) => {
           el("path", { d: "M0 -6 L5 3 L-5 3Z", class: "peak" }, g);
           const tx = el("text", { class: "lbl-peak", "text-anchor": "middle", y: 14 }, g);
-          tx.textContent = p.ele + (p.names ? " " + pick(p.names) : "");
+          tx.textContent = p.ele + (p.names ? " " + pickName(p.names) : "");
         }));
       }
     }
@@ -108,7 +108,7 @@ export function createMap(container, pack, opts = {}) {
       el("circle", { r: 16, class: "hit" }, g);
       el("use", { href: "#i-" + p.kind, x: -11, y: -11, width: 22, height: 22 }, g);
       const title = el("title", {}, g);
-      title.textContent = t("k_" + p.kind) + (p.name ? ": " + p.name : "");
+      title.textContent = t("k_" + p.kind) + (pickName(p.names) ? ": " + pickName(p.names) : "");
     });
     g.dataset.poi = p.id;
     g.addEventListener("keydown", (e) => { if (e.key === "Enter") opts.onPoi?.(p); });

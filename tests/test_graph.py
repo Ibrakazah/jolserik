@@ -1,4 +1,5 @@
 """Graph connectivity + coverage holes. Run: python3 tests/test_graph.py  (writes evals/graph_report.md)"""
+import hashlib
 import json
 import pathlib
 import sys
@@ -6,6 +7,12 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 import graph as G  # noqa: E402
+
+
+def graph_hash(p):
+    """Hash of everything coverage depends on: graph + facility positions (not text or names)."""
+    fac = sorted((x["kind"], x["lat"], x["lon"]) for x in p["pois"] if x["kind"] in ("toilets", "waste_basket", "parking"))
+    return hashlib.sha1(json.dumps({"g": p["graph"], "f": fac}, sort_keys=True).encode()).hexdigest()[:12]
 
 
 def pack(pid):
@@ -47,9 +54,10 @@ def test_js_parity():
     fx = json.loads((ROOT / "tests" / "fixtures" / "js_coverage.json").read_text())
     for pid in ("kolsai", "charyn"):
         p = pack(pid)
-        if p["build"] != fx["builds"][pid]:
-            print(f"  skip parity for {pid}: pack rebuilt, recapture fixture")
-            continue
+        assert graph_hash(p) == fx["graph_hash"][pid], (
+            f"{pid}: graph changed since the JS fixture was captured. Recapture: python3 -m http.server, open "
+            "http://localhost:8000/tests/capture_js.html, copy the JSON into tests/fixtures/js_coverage.json, "
+            "then run python3 tests/test_graph.py --update-hash")
         g = p["graph"]
         adj = G.adjacency(g)
         park = G.snap_facilities(g, [x for x in p["pois"] if x["kind"] == "parking"])
@@ -76,6 +84,12 @@ def test_coverage_monotonic():
 
 
 if __name__ == "__main__":
+    if "--update-hash" in sys.argv:  # after pasting fresh JS output from tests/capture_js.html
+        fxp = ROOT / "tests" / "fixtures" / "js_coverage.json"
+        fx = json.loads(fxp.read_text())
+        fx["graph_hash"] = {pid: graph_hash(pack(pid)) for pid in ("kolsai", "charyn")}
+        fxp.write_text(json.dumps(fx, indent=0))
+        print("graph_hash updated", fx["graph_hash"])
     test_kolsai_trail_connected()
     test_coverage_monotonic()
     test_js_parity()

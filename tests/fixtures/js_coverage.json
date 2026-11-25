@@ -1,9 +1,5 @@
 {
-"note": "Output of js/graph.js coverage() captured in the browser on packs with these build hashes; recapture after rebuilding packs.",
-"builds": {
-"kolsai": "a4c2c6afc4",
-"charyn": "b8f912cfd6"
-},
+"note": "Output of js/graph.js coverage() captured in the browser (tests/capture_js.html). graph_hash covers graph + facility positions.",
 "expected": {
 "kolsai|toilets|1|15": {
 "holes": [
@@ -407,5 +403,9 @@
 96
 ]
 }
+},
+"graph_hash": {
+"kolsai": "df64d8dc7194",
+"charyn": "b843b420cbe7"
 }
 }

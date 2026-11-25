@@ -22,7 +22,7 @@ const S = {
   saved_offline: { kk: "Офлайн сақталған", ru: "Сохранено офлайн", en: "Saved offline", zh: "已离线保存" },
   remove: { kk: "Өшіру", ru: "Удалить", en: "Remove", zh: "删除" },
   online: { kk: "Желіде", ru: "Онлайн", en: "Online", zh: "在线" },
-  offline: { kk: "Байланыс жоқ — бәрі жұмыс істейді", ru: "Нет связи — всё работает", en: "No signal — all works", zh: "无网络——功能正常" },
+  offline: { kk: "Байланыс жоқ — сақталған деректермен жұмыс істейміз", ru: "Нет связи — работаем по сохранённым данным", en: "No signal — working from saved data", zh: "无网络——使用已保存的数据" },
   pois: { kk: "нысан", ru: "точек", en: "places", zh: "个地点" },
   stories_n: { kk: "әңгіме", ru: "историй", en: "stories", zh: "个故事" },
   data_src: { kk: "Дерек көзі", ru: "Данные", en: "Data", zh: "数据" },
@@ -104,7 +104,6 @@ const S = {
     zh: "估算：时速4公里，每爬升600米加1小时（奈史密斯法则）。请预留余量。",
   },
   method_trail: { kk: "OSM соқпағы бойынша", ru: "по тропе OSM", en: "along OSM trail", zh: "沿OSM步道" },
-  method_straight: { kk: "түзу × 1,3 (соқпақ белгісіз)", ru: "прямая × 1,3 (тропа неизвестна)", en: "straight × 1.3 (trail unknown)", zh: "直线×1.3（步道未知）" },
   ascent: { kk: "өрлеу", ru: "подъём", en: "ascent", zh: "爬升" },
   walk: { kk: "жаяу", ru: "пешком", en: "walking", zh: "步行" },
   there: { kk: "Ол жаққа", ru: "Туда", en: "There", zh: "去程" },
@@ -299,6 +298,32 @@ const S = {
   rep_layer: { kk: "Туристердің хабарламалары", ru: "Жалобы туристов", en: "Tourist reports", zh: "游客报告" },
   rep_show: { kk: "Картада көрсету", ru: "Показать на карте", en: "Show on map", zh: "在地图上显示" },
   a_verify_object: { kk: "Орнында тексеріп, OSM картасын түзету.", ru: "Проверить на месте и поправить карту OSM.", en: "Check on site and fix the OSM map.", zh: "现场核实并修正OSM地图。" },
+  night_now: { kk: "Қазір қараңғы — шықпаңыз", ru: "Сейчас темно — не выходите на тропу", en: "It is dark now — stay off the trail", zh: "现在天黑——请勿上步道" },
+  until_sunrise: { kk: "Күн шыққанша", ru: "До рассвета", en: "Until sunrise", zh: "距日出" },
+  demo_date: { kk: "Демо-күн", ru: "Демо-дата", en: "Demo date", zh: "演示日期" },
+  qr_too_big: {
+    kk: "Хабарлама тым көп, QR-ға сыймайды. Файлға сақтап, рейнджерге беріңіз.",
+    ru: "Жалоб слишком много для одного QR. Сохраните файл и передайте рейнджеру.",
+    en: "Too many reports for one QR. Save a file and hand it to a ranger.",
+    zh: "报告太多，无法放入一个二维码。请保存文件交给护林员。",
+  },
+  kb: { kk: "КБ", ru: "КБ", en: "KB", zh: "KB" },
+  load_err: { kk: "Жүктеу қатесі", ru: "Ошибка загрузки", en: "Load error", zh: "加载错误" },
+  priority: { kk: "басымдық", ru: "приоритет", en: "priority", zh: "优先级" },
+  pack_missing: {
+    kk: "Саябақ пакеті жоқ (байланыс жоқ). Байланыс болғанда жүктеңіз.",
+    ru: "Пакета парка нет на устройстве, а связи нет. Скачайте пакет, когда появится связь.",
+    en: "No park pack on this device and no signal. Download it when online.",
+    zh: "本设备没有公园离线包且无网络。请在有网络时下载。",
+  },
+  dl_pack: { kk: "Пакетті жүктеу", ru: "Скачать пакет", en: "Download pack", zh: "下载离线包" },
+  adm_show_own: { kk: "Осы құрылғыдағы (берілмеген)", ru: "С этого устройства (ещё не переданные)", en: "From this device (not handed over)", zh: "本设备（未交接）" },
+  cov_none: {
+    kk: "OSM-де бұл түрдегі нысан жоқ: 100% — деректің жоқтығы, нақты жағдай емес.",
+    ru: "В OSM таких объектов нет: 100% — это отсутствие данных, а не обязательно реальность.",
+    en: "No such objects in OSM: 100% reflects missing data, not necessarily reality.",
+    zh: "OSM中没有此类设施：100%反映数据缺失，不一定是实际情况。",
+  },
 };
 
 let lang = "ru";
@@ -329,9 +354,17 @@ export function pick(obj) {
   return obj[lang] || obj.ru || obj.en || obj.kk || Object.values(obj)[0] || "";
 }
 
+// place names: prefer the UI language, never show Cyrillic in the Chinese UI if a Latin/Chinese name exists
+const NAME_ORDER = { kk: ["kk", "ru", "en"], ru: ["ru", "kk", "en"], en: ["en", "ru", "kk"], zh: ["zh", "en", "ru", "kk"] };
+export function pickName(names) {
+  if (!names) return "";
+  for (const l of NAME_ORDER[lang] || NAME_ORDER.ru) if (names[l]) return names[l];
+  return "";
+}
+
 export function fmtDist(m) {
   const dec = lang === "en" || lang === "zh" ? "." : ",";
-  if (m < 1000) return `${Math.round(m / 10) * 10} ${t("scale_m")}`;
+  if (Math.round(m / 10) * 10 < 1000) return `${Math.round(m / 10) * 10} ${t("scale_m")}`;
   const km = m < 10000 ? (m / 1000).toFixed(1) : String(Math.round(m / 1000));
   return `${km.replace(".", dec)} ${t("scale_km")}`;
 }

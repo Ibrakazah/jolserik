@@ -1,6 +1,6 @@
 // Park panel. Main layer: coverage holes on the OSM trail graph + greedy placement of new toilets/bins.
 // Second layer: tourist reports (local + imported via QR/file + demo) clustered by plain rules.
-import { LANGS, LANG_LABEL, t, pick, setLang, getLang, fmtDist, applyStatic } from "./i18n.js";
+import { LANGS, LANG_LABEL, t, pick, pickName, setLang, getLang, fmtDist, applyStatic } from "./i18n.js";
 import { hav } from "./geo.js";
 import { createMap } from "./map.js";
 import { cluster, recommend } from "./cluster.js";
@@ -92,7 +92,7 @@ function renderCoverage() {
   $("#covPicks").innerHTML = c.picks.slice(0, st.n).map((nid, k) => {
     const near = nearestNamed(g.lat[nid], g.lon[nid]);
     const gain = c.steps[k + 1].coveredKm - c.steps[k].coveredKm;
-    return `<div class="qitem"><span><b>+${k + 1}</b> ${t("cov_pick")}: ${near && near.d <= 1500 ? `${t("adm_near")} ${esc(near.p.names ? pick(near.p.names) : near.p.name)} · ${fmtDist(near.d)}` : `${g.lat[nid].toFixed(5)}, ${g.lon[nid].toFixed(5)}`}</span><span class="note">${t("cov_gain")} ${gain.toFixed(1)} ${t("scale_km")}</span></div>`;
+    return `<div class="qitem"><span><b>+${k + 1}</b> ${t("cov_pick")}: ${near && near.d <= 1500 ? `${t("adm_near")} ${esc(pickName(near.p.names) || near.p.name)} · ${fmtDist(near.d)}` : `${g.lat[nid].toFixed(5)}, ${g.lon[nid].toFixed(5)}`}</span><span class="note">${t("cov_gain")} ${gain.toFixed(1)} ${t("scale_km")}</span></div>`;
   }).join("");
 }
 
@@ -138,13 +138,13 @@ function render() {
   $("#stats").innerHTML = `<div><b>${reps.length}</b><span>${t("adm_reports")}</span></div><div><b>${hot.length}</b><span>${t("adm_hot")}</span></div><div><b>${reps.filter((r) => r.origin !== "demo").length}</b><span>${t("adm_imported")}</span></div>`;
   $("#hot").innerHTML = (st.clusters.length ? "" : `<p class="note">${t("adm_empty")}</p>`) + st.clusters.map((c, i) => {
     const near = nearestNamed(c.lat, c.lon);
-    const where = near && near.d <= 1000 ? `${t("adm_near")} ${esc((near.p.names ? pick(near.p.names) : near.p.name))} · ${fmtDist(near.d)}` : `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}`;
+    const where = near && near.d <= 1000 ? `${t("adm_near")} ${esc((pickName(near.p.names) || near.p.name))} · ${fmtDist(near.d)}` : `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}`;
     const demoN = c.items.filter((r) => r.origin === "demo").length;
     return `<div class="hot" data-i="${i}" ${i === st.sel ? 'style="outline:3px solid var(--sun)"' : ""}>
       <div class="n" style="background:${COLORS[c.type]}">${c.count}</div>
       <div><b>${R_ICON[c.type]} ${esc(t("r_" + c.type))}</b> ${demoN ? `<span class="demo-flag">${t("adm_demo")}${demoN < c.count ? " " + demoN + "/" + c.count : ""}</span>` : ""}
         <div class="note">${where}</div>
-        <div class="note">${t("adm_period")}: ${fmtTime(c.first)} — ${fmtTime(c.last)} · score ${c.score.toFixed(1)}</div>
+        <div class="note">${t("adm_period")}: ${fmtTime(c.first)} — ${fmtTime(c.last)} · ${t("priority")} ${c.score.toFixed(1)}</div>
         ${c.items.some((r) => r.note) ? `<div class="note">«${esc([...new Set(c.items.map((r) => r.note).filter(Boolean))].slice(0, 3).join("», «"))}»</div>` : ""}
         <div class="act">→ ${esc(actionText(c))}</div>
       </div></div>`;

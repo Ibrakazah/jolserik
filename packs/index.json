@@ -9,9 +9,9 @@
     "zh": "科尔赛湖与凯恩迪湖"
    },
    "file": "packs/kolsai.json",
-   "bytes": 162748,
+   "bytes": 165241,
    "generated": "2026-11-25",
-   "build": "a4c2c6afc4",
+   "build": "bd4fbc0443",
    "counts": {
     "peak": 13,
     "camp_site": 5,
@@ -42,9 +42,9 @@
     "zh": "恰伦峡谷"
    },
    "file": "packs/charyn.json",
-   "bytes": 93583,
+   "bytes": 94640,
    "generated": "2026-11-25",
-   "build": "b8f912cfd6",
+   "build": "6a1f6a7791",
    "counts": {
     "viewpoint": 8,
     "attraction": 3,

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Capture JS fixtures</title></head>
+<body style="font:14px system-ui;margin:16px">
+<h1>JS fixtures for tests/test_graph.py and tests/test_cluster.py</h1>
+<p>Serve the project root (<code>python3 -m http.server</code>), open this page, copy each block into the named file.</p>
+<h2>tests/fixtures/js_coverage.json</h2><pre id="cov">computing…</pre>
+<h2>tests/fixtures/js_cluster_demo.json</h2><pre id="cl">computing…</pre>
+<script type="module">
+import * as G from "../js/graph.js";
+import * as C from "../js/cluster.js";
+async function sha1(text) { const b = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 12); }
+const out = { note: "Output of js/graph.js coverage() captured in the browser (tests/capture_js.html). graph_hash covers graph + facility positions.", expected: {}, graph_hash: {} };
+for (const pid of ["kolsai", "charyn"]) {
+  const p = await (await fetch(`../packs/${pid}.json`)).json();
+  const g = G.loadGraph(p);
+  const park = G.snapFacilities(g, p.pois.filter((x) => x.kind === "parking"));
+  for (const kind of ["toilets", "waste_basket"]) for (const z of [1, 2, null]) for (const thr of [15, 20]) {
+    const c = G.coverage(g, G.snapFacilities(g, p.pois.filter((x) => x.kind === kind)), thr, 5, G.zoneEdges(g, park, z));
+    out.expected[`${pid}|${kind}|${z}|${thr}`] = { holes: c.steps.map((s) => s.holePct), picks: c.picks };
+  }
+  out.graph_hash[pid] = "run: python3 tests/test_graph.py --update-hash";
+}
+document.querySelector("#cov").textContent = JSON.stringify(out);
+const d = await (await fetch("../data/demo_reports.json")).json();
+const now = Date.parse("2026-11-25T12:00:00Z") / 1000;
+document.querySelector("#cl").textContent = JSON.stringify({ note: "Output of js/cluster.js on data/demo_reports.json with now=2026-11-25T12:00:00Z", expected: C.cluster(d.reports, now).map((c) => [c.type, c.count, c.score, C.recommend(c)]) });
+</script>
+</body></html>

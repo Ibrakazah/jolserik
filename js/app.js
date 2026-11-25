@@ -1,5 +1,5 @@
 // Jolserik tourist app: park picker + offline download, SVG map, position, nearest, sunset/return, guide, reports.
-import { LANGS, LANG_LABEL, t, pick, setLang, getLang, fmtDist, fmtDur, applyStatic } from "./i18n.js";
+import { LANGS, LANG_LABEL, t, pick, pickName, setLang, getLang, fmtDist, fmtDur, applyStatic } from "./i18n.js";
 import { hav, bearing } from "./geo.js";
 import { createMap, iconSVG } from "./map.js";
 import { sunTimes, naismithHours, fmtClock } from "./sun.js";
@@ -17,7 +17,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 const st = {
   index: null, pack: null, graph: null, map: null,
-  pos: null, src: null, watch: null, demoId: null, demoTime: "",
+  pos: null, src: null, watch: null, demoId: null, demoTime: "08:30", demoDate: "2026-11-25",
   tab: "near", nearKind: "toilets", nearSel: null, target: null, rtype: null,
 };
 
@@ -49,7 +49,10 @@ function renderNet() {
   $("#net").textContent = on ? t("online") : t("offline");
   $("#net").classList.toggle("off", !on);
 }
-addEventListener("online", renderNet);
+addEventListener("online", () => {
+  renderNet();
+  if (st.pack) fetchForecast(st.pack.id, st.pack.forecast_points).then(() => { if (st.tab === "sun") renderSun(); }).catch(() => {});
+});
 addEventListener("offline", renderNet);
 
 function toast(msg) {
@@ -83,7 +86,7 @@ async function renderParks() {
     html.push(`<article class="park-card" data-id="${p.id}">${ART[p.id] || ""}
       <div class="park-body"><h2>${esc(pick(p.name))}</h2>
       <div class="park-meta"><span>${iconSVG("toilets", 16)} ${p.counts.toilets || 0}</span><span>${iconSVG("parking", 16)} ${p.counts.parking || 0}</span><span>${iconSVG("viewpoint", 16)} ${p.counts.viewpoint || 0}</span>
-      <span>${n} ${t("pois")} · ${p.stories} ${t("stories_n")}</span><span>${(p.bytes / 1024).toFixed(0)} KB · OSM ${p.generated}</span></div>
+      <span>${n} ${t("pois")} · ${p.stories} ${t("stories_n")}</span><span>${(p.bytes / 1024).toFixed(0)} ${t("kb")} · OSM ${p.generated}</span></div>
       <div class="park-actions">${have
         ? `<button class="btn" data-act="open">${t("open")}</button><span class="badge-ok">✓ ${t("saved_offline")}</span>${stale ? `<button class="btn sun small" data-act="dl">⬇ ${t("download")}</button>` : `<button class="btn ghost small" data-act="rm">${t("remove")}</button>`}`
         : `<button class="btn sun" data-act="dl">⬇ ${t("download")}</button><button class="btn ghost small" data-act="open">${t("open")}</button>`}</div>
@@ -116,7 +119,7 @@ $("#parkList").addEventListener("click", async (e) => {
 // stream the pack with progress, then store it in Cache Storage (survives app updates)
 async function download(meta, onProgress) {
   const res = await fetch(meta.file, { cache: "no-store" });
-  if (!res.ok) throw new Error("HTTP " + res.status);
+  if (!res.ok) throw new Error(t("load_err") + " (" + res.status + ")");
   const total = Number(res.headers.get("Content-Length")) || meta.bytes;
   const chunks = [];
   let got = 0;
@@ -167,7 +170,7 @@ async function loadPack(meta) {
     try { await download(meta, () => {}); const again = await cachedPack(meta.file); if (again) return again.json(); } catch { if (p.graph) return p; }
   }
   const r = await fetch(meta.file);
-  if (!r.ok) throw new Error("HTTP " + r.status);
+  if (!r.ok) throw new Error(t("load_err") + " (" + r.status + ")");
   return r.json();
 }
 
@@ -233,6 +236,7 @@ $("#btnDemo").addEventListener("click", () => {
 });
 $("#demoSel").addEventListener("change", applyDemo);
 $("#demoTime").addEventListener("change", () => { st.demoTime = $("#demoTime").value; renderPanel(); });
+$("#demoDate").addEventListener("change", () => { st.demoDate = $("#demoDate").value; renderPanel(); });
 function fillDemoSelect() {
   $("#demoSel").innerHTML = st.pack.demo_positions.map((d) => `<option value="${d.id}">${esc(pick(d.label))}</option>`).join("");
   if (st.demoId && st.pack.demo_positions.some((d) => d.id === st.demoId)) $("#demoSel").value = st.demoId;
@@ -240,6 +244,10 @@ function fillDemoSelect() {
 function applyDemo() {
   const d = st.pack.demo_positions.find((x) => x.id === $("#demoSel").value) || st.pack.demo_positions[0];
   st.demoId = d.id;
+  // demo mode is reproducible: fixed date and morning start unless the presenter changed them
+  if (!st.demoTime) st.demoTime = "08:30";
+  if (!st.demoDate) st.demoDate = "2026-11-25";
+  $("#demoTime").value = st.demoTime; $("#demoDate").value = st.demoDate;
   msg("");
   setPos({ lat: d.lat, lon: d.lon, acc: 0 }, "demo");
   st.map.centerOn(d.lat, d.lon, 3.5);
@@ -268,7 +276,7 @@ function renderPanel() {
   ({ near: renderNear, sun: renderSun, guide: renderGuide, report: renderReport })[st.tab]();
 }
 
-const poiName = (p) => (p.names ? pick(p.names) : p.name) || t("unnamed");
+const poiName = (p) => pickName(p.names) || p.name || t("unnamed");
 const arrow = (deg) => `<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate(${deg.toFixed(0)}deg)"><path d="M12 2l6 18-6-4-6 4z" fill="currentColor"/></svg>`;
 
 // ---------------- nearest ----------------
@@ -288,11 +296,16 @@ function renderNear() {
       .sort((a, b) => a.h - b.h).slice(0, 4);
     if (!list.length) body = `<p class="note">${t("none_type")}</p>`;
     else {
-      if (!st.nearSel || !list.some((x) => x.p.id === st.nearSel)) selectNear(list[0].p, false);
+      if (!st.nearSel || !list.some((x) => x.p.id === st.nearSel)) st.nearSel = list[0].p.id;
+      // always recompute the selected route (new GPS fix, coming back from the Sunset tab)
+      const sel = list.find((x) => x.p.id === st.nearSel);
+      st.nearEst = sel.e;
+      st.map.setRoute(sel.e);
+      st.map.highlight(sel.p.id);
       body = `<div class="list">${list.map(({ p, d, b, e, h }) => {
         const main = e.method === "trail" ? `${fmtDist(e.dist)} ${t("by_trail_time")}` : t("no_path");
         const sub = `${t("straight")} ${fmtDist(d)}${p.kind === "spring" ? " · " + t("spring_note") : ""}`;
-        return `<button class="item ${p.id === st.nearSel ? "active" : ""}" data-id="${p.id}">${iconSVG(p.kind, 34)}<span><span class="t1">${esc(p.name || t("k_" + p.kind))}</span><br><span class="t2">${esc(main)} · ${arrow(b)} ${esc(sub)}</span></span><span class="dist">≈ ${fmtDur(h)}<small>${t("walk")}</small></span></button>`;
+        return `<button class="item ${p.id === st.nearSel ? "active" : ""}" data-id="${p.id}">${iconSVG(p.kind, 34)}<span><span class="t1">${esc(pickName(p.names) || t("k_" + p.kind))}</span><br><span class="t2">${esc(main)} · ${arrow(b)} ${esc(sub)}</span></span><span class="dist">≈ ${fmtDur(h)}<small>${t("walk")}</small></span></button>`;
       }).join("")}</div><p class="note">${t("estimate_note")}${seasonFactor(nowAlmaty().m) > 1 ? " ❄ " + t("winter") + "." : ""}</p>`;
     }
   }
@@ -317,6 +330,10 @@ function nowAlmaty() {
   const d = new Date(Date.now() + TZ * 3600 * 1000); // shift so UTC fields read Almaty wall clock
   let min = d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
   if (st.src === "demo" && st.demoTime) { const [h, m] = st.demoTime.split(":").map(Number); min = h * 60 + m; }
+  if (st.src === "demo" && /^\d{4}-\d{2}-\d{2}$/.test(st.demoDate || "")) {
+    const [y, mo, dd] = st.demoDate.split("-").map(Number);
+    return { y, m: mo, d: dd, min };
+  }
   return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), min };
 }
 function bestParking(from) {
@@ -345,7 +362,7 @@ function weatherHTML() {
   const rows = fc.points.filter((p) => p.daily).map((p) => {
     const d = p.daily;
     const days = d.time.map((day, i) => `<div><b>${day.slice(8, 10)}.${day.slice(5, 7)}</b><br>${Math.round(d.temperature_2m_min[i])}…${Math.round(d.temperature_2m_max[i])}°<br><span class="note">${t("w_snow")} ${(Math.round(d.snowfall_sum[i] * 10) / 10).toLocaleString(loc)} ${t("cm")}<br>${t("w_gust")} ${Math.round(d.wind_gusts_10m_max[i] / 3.6)} ${t("ms")}</span></div>`).join("");
-    return `<div class="note" style="margin-top:6px">${t(p.role === "low" ? "w_low" : "w_high")}: ${esc(pick(p.label))}, ${p.ele} ${t("scale_m")}</div><div class="sunrow" style="text-align:left">${days}</div>`;
+    return `<div class="note" style="margin-top:6px">${t(p.role === "low" ? "w_low" : "w_high")}: ${esc(pickName(p.label) || pick(p.label))}, ${p.ele} ${t("scale_m")}</div><div class="sunrow" style="text-align:left">${days}</div>`;
   }).join("");
   return `<div class="card"><h3>${t("weather")}</h3>${rows}<p class="note">${t("weather_src")} ${new Date(fc.fetched).toLocaleString(loc, { timeZone: "Asia/Almaty", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</p></div>`;
 }
@@ -356,20 +373,23 @@ function renderSun() {
   const sun = sunTimes(now.y, now.m, now.d, st.pos?.lat ?? c[0], st.pos?.lon ?? c[1], TZ);
   const dark = sun.sunset - GORGE_MIN;
   const left = dark - now.min;
+  const night = now.min < sun.sunrise;   // before sunrise it is dark too: never say "you will make it"
+  const nightCard = `<div class="verdict bad"><b>${t("night_now")}</b>${t("until_sunrise")}: ${fmtDur((sun.sunrise - now.min) / 60)} (${fmtClock(sun.sunrise)})</div>`;
   const pct = (m) => Math.max(0, Math.min(100, (m / 1440) * 100));
   let html = `<div class="card"><div class="sunrow">
       <div><div class="v">${fmtClock(sun.sunrise)}</div><div class="k">${t("sunrise")}</div></div>
       <div><div class="v" style="color:var(--sun)">${fmtClock(sun.sunset)}</div><div class="k">${t("sunset")}</div></div>
       <div><div class="v">${fmtClock(dark)}</div><div class="k">${t("dark_at")}</div></div></div>
       <div class="daybar" id="daybar" style="background:linear-gradient(90deg,#2c3e50 0%,#2c3e50 ${pct(sun.sunrise - 40)}%,#e9c46a ${pct(sun.sunrise + 30)}%,#f4d58d ${pct(sun.noon)}%,#e9a06a ${pct(dark - 20)}%,#2c3e50 ${pct(dark + 20)}%,#2c3e50 100%)"><span class="now" style="left:${pct(now.min)}%"></span></div>
-      <div class="note">${now.d}.${String(now.m).padStart(2, "0")}.${now.y} · ${fmtClock(now.min)} · ${t("tz_note")}${st.src === "demo" && st.demoTime ? " · " + t("demo_time") : ""} · ${left > 0 ? `${t("until_sunset")}: ${fmtDur(left / 60)}` : t("after_sunset")}</div>
+      <div class="note">${now.d}.${String(now.m).padStart(2, "0")}.${now.y} · ${fmtClock(now.min)} · ${t("tz_note")}${st.src === "demo" && st.demoTime ? " · " + t("demo_time") : ""} · ${night ? `${t("until_sunrise")}: ${fmtDur((sun.sunrise - now.min) / 60)}` : left > 0 ? `${t("until_sunset")}: ${fmtDur(left / 60)}` : t("after_sunset")}</div>
       <p class="note" style="margin:6px 0 0">⛰ ${t("gorge")}.</p></div>`;
   if (!st.pos) { el.innerHTML = html + `<p class="note">${t("need_pos")}</p>` + weatherHTML(); return; }
   const pos = { ...st.pos, ele: eleAt(st.graph, st.pos.lat, st.pos.lon) };
   // round trip planner + turnaround point
   const targets = [];
   for (const p of st.pack.pois) {
-    if (!(["lake", "attraction", "viewpoint"].includes(p.kind) || (["camp_site", "shelter"].includes(p.kind) && p.name))) continue;
+    // goals: lakes, sights and named places only (unnamed viewpoints are not meaningful goals)
+    if (!(["lake", "attraction"].includes(p.kind) || (["viewpoint", "camp_site", "shelter"].includes(p.kind) && pickName(p.names)))) continue;
     if (targets.some((x) => x.p.kind === p.kind && hav(x.p.lat, x.p.lon, p.lat, p.lon) < 120)) continue;
     targets.push({ p, d: hav(pos.lat, pos.lon, p.lat, p.lon) });
   }
@@ -391,7 +411,8 @@ function renderSun() {
     const turn = dark - hBack * 60;           // latest time to leave the goal
     const arrive = now.min + hThere * 60;
     const cls = turn < now.min ? "bad" : arrive > turn ? "bad" : turn - arrive < 30 ? "tight" : "ok";
-    html += `<div class="verdict ${cls}" style="margin-top:4px">${turn < now.min ? `<b>${t("turn_now")}</b>` : `${t("turn_by")}<b style="font-size:30px">${fmtClock(turn)}</b>`}
+    if (night) html += nightCard;
+    else html += `<div class="verdict ${cls}" style="margin-top:4px">${turn < now.min ? `<b>${t("turn_now")}</b>` : `${t("turn_by")}<b style="font-size:30px">${fmtClock(turn)}</b>`}
       ${turn >= now.min ? (arrive <= turn ? `${t("turn_reach")} ${fmtClock(arrive)}` : t("turn_fail")) : ""}</div>`;
     html += `<div class="kv"><b>${t("there")}:</b> ${fmtDist(there.dist)} · ↑${Math.round(there.ascent)} ${t("scale_m")} · ≈ ${fmtDur(hThere)} · ${there.method === "trail" ? t("method_trail") : t("no_path")}</div>`;
     if (from) html += `<div class="kv"><b>${t("back")}:</b> ${fmtDist(from.e.dist)} · ↑${Math.round(from.e.ascent)} ${t("scale_m")} · ≈ ${fmtDur(hBack)} (${esc(t("k_parking"))})</div>`;
@@ -400,7 +421,7 @@ function renderSun() {
   }
   html += `<p class="note">${t("estimate_note")}${seasonFactor(now.m) > 1 ? " ❄ " + t("winter") + "." : ""}</p></div>`;
   const back = bestParking(pos);
-  if (back) html += `<div class="card"><h3>${iconSVG("parking", 22)} ${t("return_to")}</h3>${routeKV(back.e)}${verdictHTML(now.min, back.h, dark)}</div>`;
+  if (back) html += `<div class="card"><h3>${iconSVG("parking", 22)} ${t("return_to")}</h3>${routeKV(back.e)}${night ? nightCard : verdictHTML(now.min, back.h, dark)}</div>`;
   html += weatherHTML();
   el.innerHTML = html;
   if (walkBar) $("#daybar").insertAdjacentHTML("afterbegin", walkBar);
@@ -449,9 +470,9 @@ function openPoi(p) {
   if (!p) return;
   const story = st.pack.stories.find((s) => s.poi === p.id);
   $("#dlgIcon").innerHTML = iconSVG(p.kind === "lake" ? "drinking_water" : p.kind, 34);
-  $("#dlgTitle").textContent = story ? pick(story.title) : (p.name ? poiName(p) : t("k_" + p.kind));
+  $("#dlgTitle").textContent = story ? pick(story.title) : (pickName(p.names) || t("k_" + p.kind));
   const dist = st.pos ? `${fmtDist(hav(st.pos.lat, st.pos.lon, p.lat, p.lon))} ${t("straight")} ${t("from_you")}` : "";
-  $("#dlgBody").innerHTML = `<div class="kv" style="margin:0 0 10px"><span>${esc(t("k_" + p.kind))}</span>${p.ele ? `<span>${t("elevation")} ${p.ele} ${t("scale_m")}</span>` : ""}${dist ? `<span>${dist}</span>` : ""}</div>
+  $("#dlgBody").innerHTML = `<div class="kv" style="margin:0 0 10px"><span>${esc(t("k_" + p.kind))}</span>${p.ele ? `<span>${t("elevation")} ${p.ele} ${t("scale_m")}${p.ele_src && p.ele_src !== "dem" ? ` (${esc(p.ele_src)})` : ""}</span>` : ""}${dist ? `<span>${dist}</span>` : ""}</div>
     ${p.kind === "spring" ? `<p>${t("spring_note")}</p>` : ""}
     ${story ? `<p>${esc(pick(story.text))}</p>${mtNote()}` : ""}
     <div class="row"><button class="btn small" data-a="map">${t("show_map")}</button>${st.pos ? `<button class="btn sun small" data-a="trip">${t("go_here")}</button>` : ""}</div>
@@ -484,23 +505,24 @@ function renderReport() {
   const pending = mine.filter((r) => !r.exported);
   el.innerHTML = `<h3>${t("tab_report")}</h3>
     <div class="rtypes">${R_BUTTONS.map((k) => `<button class="rtype" data-t="${k}" aria-pressed="${st.rtype === k}"><span class="em">${R_ICON[k]}</span>${t("r_" + k)}</button>`).join("")}</div>
-    <textarea id="rnote" maxlength="200" placeholder="${esc(t("note_ph"))}"></textarea>
+    <textarea id="rnote" maxlength="60" placeholder="${esc(t("note_ph"))}"></textarea><div class="note" id="rcount" style="text-align:right">0 / 60</div>
     <div class="note">📍 ${st.pos ? t("report_where") : t("report_center")}</div>
     <div class="row"><button class="btn sun" id="rsave" ${st.rtype ? "" : "disabled"}>${t("save_report")}</button></div>
     <div class="card queue" style="margin-top:14px">
       <div><span class="count">${pending.length}</span> ${pending.length ? t("queue_saved") : t("queue_empty")}</div>
-      ${mine.slice(-6).reverse().map((r) => `<div class="qitem"><span>${R_ICON[r.type]} ${esc(t("r_" + r.type))}${r.note ? " — " + esc(r.note) : ""}</span><span class="note">${new Date(r.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${r.exported ? "✓ " + t("handed") : "⏳"}</span></div>`).join("")}
+      ${mine.slice(-6).reverse().map((r) => `<div class="qitem"><span>${R_ICON[r.type]} ${esc(t("r_" + r.type))}${r.note ? " — " + esc(r.note) : ""}</span><span class="note">${new Date(r.ts).toLocaleString(getLang() === "zh" ? "zh-CN" : getLang() === "en" ? "en-GB" : "ru-RU", { timeZone: "Asia/Almaty", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · ${r.exported ? "✓ " + t("handed") : "⏳"}</span></div>`).join("")}
       ${pending.length ? `<div class="row"><button class="btn small" id="rqr">▦ ${t("show_qr")}</button><button class="btn sec small" id="rfile">⬇ ${t("save_file")}</button></div>` : ""}
     </div>
     <p class="note">${t("why_no_server")} <a href="admin.html">${t("admin_link")} →</a></p>`;
 }
+$("#p-report").addEventListener("input", (e) => { if (e.target.id === "rnote") $("#rcount").textContent = `${e.target.value.length} / 60`; });
 $("#p-report").addEventListener("click", (e) => {
   const tb = e.target.closest(".rtype");
   if (tb) { st.rtype = tb.dataset.t; const note = $("#rnote").value; renderReport(); $("#rnote").value = note; return; }
   if (e.target.closest("#rsave")) {
     const [clat, clon] = st.map.center();
     const p = st.pos || { lat: clat, lon: clon };
-    Q.addOwn({ id: Q.uuid(), park: st.pack.id, type: st.rtype, lat: +p.lat.toFixed(6), lon: +p.lon.toFixed(6), ts: new Date().toISOString(), note: $("#rnote").value.trim().slice(0, 200), demo: false, src: st.src || "map" });
+    Q.addOwn({ id: Q.uuid(), park: st.pack.id, type: st.rtype, lat: +p.lat.toFixed(6), lon: +p.lon.toFixed(6), ts: new Date().toISOString(), note: $("#rnote").value.trim().slice(0, 60), demo: false, src: st.src || "map" });
     st.rtype = null;
     toast(t("saved_ok"));
     renderReport();
@@ -515,18 +537,21 @@ function showQR() {
   const s = Q.encodeCompact(reps, st.pack.id);
   $("#dlgIcon").innerHTML = "";
   $("#dlgTitle").textContent = t("show_qr");
-  let svg = "";
+  let svg = "", ok = true;
   try {
     window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
     const qr = window.qrcode(0, "M");
     qr.addData(s, "Byte");
     qr.make();
     svg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-  } catch { svg = "<p>QR: too much data — use file</p>"; }
-  $("#dlgBody").innerHTML = `<div class="qrbox">${svg}</div><p class="note" style="margin-top:10px">${t("qr_hint")} (${reps.length})</p><code class="blob">${esc(s)}</code>
-    <div class="row"><button class="btn small" data-a="done">✓ ${t("mark_handed")}</button></div>`;
+  } catch { ok = false; }
+  $("#dlgBody").innerHTML = ok
+    ? `<div class="qrbox">${svg}</div><p class="note" style="margin-top:10px">${t("qr_hint")} (${reps.length})</p><code class="blob">${esc(s)}</code>
+    <div class="row"><button class="btn small" data-a="done">✓ ${t("mark_handed")}</button></div>`
+    : `<p>${t("qr_too_big")}</p><div class="row"><button class="btn small" data-a="file">⬇ ${t("save_file")}</button></div>`;
   $("#dlgBody").onclick = (e) => {
     if (e.target.closest("button[data-a=done]")) { Q.markExported(reps.map((r) => r.id)); $("#dlg").close(); renderReport(); }
+    if (e.target.closest("button[data-a=file]")) { $("#dlg").close(); saveFile(); }
   };
   $("#dlg").showModal();
 }

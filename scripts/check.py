@@ -120,10 +120,10 @@ def main():
             k[p["kind"]] = k.get(p["kind"], 0) + 1
         if k.get("toilets", 0) < 8:
             err("kolsai: expected >= 8 toilets from OSM")
-        named = {p["names"].get("kk") for p in packs["kolsai"]["pois"] if p["kind"] == "lake" and p.get("names")}
-        for lake in ("Көлсай №1", "Көлсай №2", "Қайыңды"):
-            if lake not in named:
-                err(f"kolsai: lake {lake} missing")
+        lakes = {p["id"]: p for p in packs["kolsai"]["pois"] if p["kind"] == "lake"}
+        for lid in ("w117881869", "w237179072", "w391771355", "w60961015"):  # Kolsai 1-3, Kaindy
+            if lid not in lakes or not all(lakes[lid].get("names", {}).get(l) for l in LANGS):
+                err(f"kolsai: lake {lid} missing or without 4-language name")
     if total_stories < 8:
         err(f"guide stories with a POI: {total_stories} < 8")
 
