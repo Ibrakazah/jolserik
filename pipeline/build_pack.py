@@ -1,0 +1,405 @@
+"""Build offline park packs (packs/<id>.json) from OpenStreetMap + Open-Meteo elevation.
+
+Usage: python3 pipeline/build_pack.py            # builds all packs
+Data: © OpenStreetMap contributors (ODbL), elevation: Open-Meteo Elevation API (Copernicus DEM GLO-90).
+Network is used only at build time; responses are cached in pipeline/cache/.
+"""
+import datetime as dt
+import heapq
+import json
+import math
+import pathlib
+import sys
+import time
+import urllib.request
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import overpass  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CACHE = ROOT / "pipeline" / "cache"
+CONTENT = ROOT / "content" / "content.json"
+
+PARKS = {
+    "kolsai": {
+        "bbox": [42.88, 78.22, 43.03, 78.52],
+        "name": {"kk": "Көлсай көлдері мен Қайыңды", "ru": "Кольсай и Каинды",
+                 "en": "Kolsai Lakes & Kaindy", "zh": "科尔赛湖与凯恩迪湖"},
+        "park_story": "park_kolsai",
+    },
+    "charyn": {
+        "bbox": [43.30, 78.95, 43.42, 79.15],
+        "name": {"kk": "Шарын шатқалы", "ru": "Чарынский каньон",
+                 "en": "Charyn Canyon", "zh": "恰伦峡谷"},
+        "park_story": "park_charyn",
+    },
+}
+
+AMENITY = {"toilets": "toilets", "parking": "parking", "drinking_water": "drinking_water",
+           "waste_basket": "waste_basket", "shelter": "shelter", "cafe": "cafe", "restaurant": "cafe"}
+TOURISM = {"viewpoint": "viewpoint", "camp_site": "camp_site", "information": "information",
+           "guest_house": "guest_house", "hotel": "hotel", "picnic_site": "picnic_site",
+           "attraction": "attraction"}
+NATURAL = {"spring": "spring", "peak": "peak"}
+HIGHWAY = {"path": "path", "bridleway": "path", "track": "track", "footway": "footway", "steps": "footway",
+           "unclassified": "road", "service": "road", "tertiary": "road", "secondary": "road"}
+
+R = 6371008.8
+
+
+def hav(a, b):
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 2 * R * math.asin(math.sqrt(h))
+
+
+def r5(x):
+    return round(x, 5)
+
+
+# ---------- geometry simplification (Douglas-Peucker in local metres) ----------
+def dp(points, tol, fixed=frozenset()):
+    """Douglas-Peucker; indices in `fixed` are always kept (junctions)."""
+    if len(points) < 3:
+        return list(points)
+    lat0 = math.radians(points[0][0])
+    xy = [(p[1] * math.cos(lat0) * 111320.0, p[0] * 110540.0) for p in points]
+    keep = [False] * len(points)
+    keep[0] = keep[-1] = True
+    for i in fixed:
+        keep[i] = True
+    anchors = [i for i, k in enumerate(keep) if k]
+
+    def seg_dist(p, a, b):
+        ax, ay = a
+        bx, by = b
+        px, py = p
+        dx, dy = bx - ax, by - ay
+        L = dx * dx + dy * dy
+        t = 0 if L == 0 else max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / L))
+        return math.hypot(px - ax - t * dx, py - ay - t * dy)
+
+    for s, e in zip(anchors, anchors[1:]):
+        stack = [(s, e)]
+        while stack:
+            a, b = stack.pop()
+            best, idx = 0, -1
+            for i in range(a + 1, b):
+                d = seg_dist(xy[i], xy[a], xy[b])
+                if d > best:
+                    best, idx = d, i
+            if best > tol:
+                keep[idx] = True
+                stack += [(a, idx), (idx, b)]
+    return [p for p, k in zip(points, keep) if k]
+
+
+def in_box(p, box, pad=0.01):
+    s, w, n, e = box
+    return s - pad <= p[0] <= n + pad and w - pad <= p[1] <= e + pad
+
+
+def clip_line(pts, box):
+    """Split a polyline into runs that stay inside the (padded) bbox."""
+    runs, cur = [], []
+    for p in pts:
+        if in_box(p, box):
+            cur.append(p)
+        else:
+            if len(cur) > 1:
+                runs.append(cur)
+            cur = []
+    if len(cur) > 1:
+        runs.append(cur)
+    return runs
+
+
+def join_rings(segments):
+    """Join multipolygon member ways into closed rings."""
+    segs = [list(s) for s in segments if len(s) > 1]
+    rings = []
+    while segs:
+        ring = segs.pop(0)
+        changed = True
+        while ring[0] != ring[-1] and changed:
+            changed = False
+            for i, s in enumerate(segs):
+                if s[0] == ring[-1]:
+                    ring += s[1:]
+                elif s[-1] == ring[-1]:
+                    ring += s[::-1][1:]
+                elif s[-1] == ring[0]:
+                    ring = s[:-1] + ring
+                elif s[0] == ring[0]:
+                    ring = s[::-1][:-1] + ring
+                else:
+                    continue
+                segs.pop(i)
+                changed = True
+                break
+        rings.append(ring)
+    return rings
+
+
+def names(tags):
+    out = {}
+    for lang, keys in {"kk": ["name:kk", "name"], "ru": ["name:ru", "name"], "en": ["name:en"],
+                       "zh": ["name:zh", "name:zh-Hans"]}.items():
+        for k in keys:
+            if tags.get(k):
+                out[lang] = tags[k]
+                break
+    return out
+
+
+# ---------- elevation (Open-Meteo) ----------
+ELE_FILE = CACHE / "elevation.json"
+_ele = json.loads(ELE_FILE.read_text()) if ELE_FILE.exists() else {}
+
+
+def elevations(points):
+    keys = [f"{r5(p[0])},{r5(p[1])}" for p in points]
+    missing = sorted({k for k in keys if k not in _ele})
+    for i in range(0, len(missing), 100):
+        chunk = missing[i:i + 100]
+        lats = ",".join(k.split(",")[0] for k in chunk)
+        lons = ",".join(k.split(",")[1] for k in chunk)
+        url = f"https://api.open-meteo.com/v1/elevation?latitude={lats}&longitude={lons}"
+        req = urllib.request.Request(url, headers={"User-Agent": overpass.UA})
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    vals = json.loads(r.read())["elevation"]
+                break
+            except Exception as exc:  # noqa: BLE001
+                print("elevation retry", attempt, exc)
+                time.sleep(30 * (attempt + 1))
+        else:
+            raise RuntimeError("elevation API failed")
+        for k, v in zip(chunk, vals):
+            _ele[k] = v
+        ELE_FILE.write_text(json.dumps(_ele))
+        time.sleep(2.5)
+    return [round(_ele[k]) for k in keys]
+
+
+# ---------- routing graph (same idea as app.js) ----------
+def build_graph(trails):
+    g = {}
+    for t in trails:
+        pts = t["pts"]
+        for a, b in zip(pts, pts[1:]):
+            ka, kb = (a[0], a[1]), (b[0], b[1])
+            d = hav(a, b)
+            g.setdefault(ka, []).append((kb, d))
+            g.setdefault(kb, []).append((ka, d))
+    return g
+
+
+def nearest_vertex(g, p):
+    return min(g, key=lambda k: hav(k, p))
+
+
+def route(g, a, b):
+    dist, prev, pq = {a: 0}, {}, [(0, a)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if u == b:
+            break
+        if d > dist.get(u, 1e18):
+            continue
+        for v, w in g[u]:
+            nd = d + w
+            if nd < dist.get(v, 1e18):
+                dist[v], prev[v] = nd, u
+                heapq.heappush(pq, (nd, v))
+    if b not in dist:
+        return None, None
+    path, u = [b], b
+    while u != a:
+        u = prev[u]
+        path.append(u)
+    return dist[b], path[::-1]
+
+
+def centroid(ring):
+    return [sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)]
+
+
+def build(pid, cfg, content):
+    box = cfg["bbox"]
+    raw = overpass.fetch(tuple(box))["elements"]
+
+    # nodes shared by several highway ways are junctions -> must survive simplification
+    use = {}
+    for e in raw:
+        if e["type"] == "way" and e.get("tags", {}).get("highway") in HIGHWAY:
+            for nid in e["nodes"]:
+                use[nid] = use.get(nid, 0) + 1
+
+    water, rivers, trails, pois = [], [], [], []
+    for e in raw:
+        tags = e.get("tags", {})
+        if e["type"] == "way" and (tags.get("natural") == "water" or tags.get("water") == "lake"):
+            ring = [[r5(g["lat"]), r5(g["lon"])] for g in e["geometry"]]
+            if ring[0] != ring[-1] or not in_box(centroid(ring), box, 0):
+                continue
+            ring = dp(ring, 4)
+            water.append({"id": f"w{e['id']}", "name": names(tags), "rings": [ring]})
+        elif e["type"] == "relation" and tags.get("natural") == "water":
+            outer = [[[r5(g["lat"]), r5(g["lon"])] for g in m["geometry"]]
+                     for m in e["members"] if m["type"] == "way" and m.get("role") == "outer" and m.get("geometry")]
+            rings = [dp(r, 4) for r in join_rings(outer) if len(r) > 3]
+            if rings and in_box(centroid(rings[0]), box, 0):
+                water.append({"id": f"r{e['id']}", "name": names(tags), "rings": rings})
+        elif e["type"] == "way" and tags.get("waterway") == "river":
+            pts = [[r5(g["lat"]), r5(g["lon"])] for g in e["geometry"]]
+            for run in clip_line(pts, box):
+                rivers.append({"name": names(tags), "pts": dp(run, 12)})
+        elif e["type"] == "way" and tags.get("highway") in HIGHWAY:
+            pts = [[r5(g["lat"]), r5(g["lon"])] for g in e["geometry"]]
+            fixed = {i for i, nid in enumerate(e["nodes"]) if use.get(nid, 0) > 1}
+            if not all(in_box(p, box) for p in pts):
+                # clip: keep inside runs, junction info approximated by coordinates
+                for run in clip_line(pts, box):
+                    trails.append({"kind": HIGHWAY[tags["highway"]], "pts": dp(run, 5), "name": names(tags)})
+                continue
+            trails.append({"kind": HIGHWAY[tags["highway"]], "pts": dp(pts, 5, frozenset(fixed)),
+                           "name": names(tags)})
+
+        kind = (AMENITY.get(tags.get("amenity")) or TOURISM.get(tags.get("tourism"))
+                or NATURAL.get(tags.get("natural")))
+        if kind and not tags.get("highway"):
+            if e["type"] == "node":
+                lat, lon = e["lat"], e["lon"]
+            elif e["type"] == "way":
+                c = centroid([[g["lat"], g["lon"]] for g in e["geometry"]])
+                lat, lon = c
+            else:
+                continue
+            if not in_box((lat, lon), box, 0):
+                continue
+            poi = {"id": f"{e['type'][0]}{e['id']}", "kind": kind, "lat": r5(lat), "lon": r5(lon)}
+            nm = names(tags)
+            if nm:
+                poi["names"] = nm
+                poi["name"] = nm.get("ru") or nm.get("kk") or nm.get("en")
+            if tags.get("fee"):
+                poi["fee"] = tags["fee"]
+            pois.append(poi)
+
+    # lakes with names become POIs too (stories attach to them)
+    for w in water:
+        if w["name"]:
+            ring = w["rings"][0]
+            c = centroid(ring[:-1])
+            pois.append({"id": w["id"], "kind": "lake", "lat": r5(c[0]), "lon": r5(c[1]),
+                         "names": w["name"], "name": w["name"].get("ru") or w["name"].get("kk")})
+
+    # elevations: trail vertices + POIs
+    for t in trails:
+        t["ele"] = elevations(t["pts"])
+        if not t["name"]:
+            del t["name"]
+    pe = elevations([[p["lat"], p["lon"]] for p in pois])
+    for p, z in zip(pois, pe):
+        p["ele"] = z
+    for w in water:
+        if not w["name"]:
+            del w["name"]
+
+    # stories
+    stories = []
+    poi_ids = {p["id"] for p in pois}
+    for anchor, st in content["stories"].items():
+        if anchor in poi_ids:
+            stories.append({"poi": anchor, "title": st["title"], "text": st["text"]})
+    park = content["stories"][cfg["park_story"]]
+    stories.insert(0, {"poi": None, "title": park["title"], "text": park["text"]})
+
+    # demo positions (computed from data, not hand-typed)
+    g = build_graph([t for t in trails])
+    poi_by = {p["id"]: p for p in pois}
+    demo = []
+
+    def near_trail(lat, lon):
+        k = nearest_vertex(g, (lat, lon))
+        return [k[0], k[1]]
+
+    if pid == "kolsai":
+        l1 = next(w for w in water if w["id"] == "w117881869")["rings"][0]
+        l2 = next(w for w in water if w["id"] == "w237179072")["rings"][0]
+        kd = next(w for w in water if w["id"] == "w60961015")["rings"][0]
+        north1 = max(l1, key=lambda p: p[0])
+        p1 = near_trail(*north1)
+        demo.append({"id": "lower", "label": {"kk": "Төменгі Көлсай жағасында", "ru": "У нижнего Кольсая",
+                                              "en": "At lower Kolsai lake", "zh": "下科尔赛湖畔"},
+                     "lat": p1[0], "lon": p1[1]})
+        kn = near_trail(*max(kd, key=lambda p: p[0]))
+        demo.append({"id": "kaindy", "label": {"kk": "Қайыңды көлінің жанында", "ru": "У озера Каинды",
+                                               "en": "At Kaindy lake", "zh": "凯恩迪湖边"},
+                     "lat": kn[0], "lon": kn[1]})
+        a = nearest_vertex(g, tuple(p1))
+        b = nearest_vertex(g, tuple(max(l2, key=lambda p: p[0])))
+        d, path = route(g, a, b)
+        if path:
+            acc, mid = 0, path[0]
+            for u, v in zip(path, path[1:]):
+                acc += hav(u, v)
+                if acc >= d / 2:
+                    mid = v
+                    break
+            demo.append({"id": "trail2", "label": {"kk": "Ортаңғы көлге баратын соқпақта",
+                                                   "ru": "На тропе к среднему озеру",
+                                                   "en": "On the trail to the middle lake", "zh": "去中湖的步道上"},
+                         "lat": mid[0], "lon": mid[1]})
+            print(f"  lower->middle lake by trail: {d/1000:.2f} km")
+        else:
+            print("  WARNING: no trail route lower->middle")
+    else:
+        vc = poi_by.get("w1490070181")
+        vp = poi_by.get("n4447750991")
+        pk = min((p for p in pois if p["kind"] == "parking"), key=lambda p: hav((p["lat"], p["lon"]), (vc["lat"], vc["lon"])))
+        demo.append({"id": "parking", "label": {"kk": "Қамалдар аңғарының тұрағында", "ru": "На парковке у Долины замков",
+                                                "en": "At the Valley of Castles parking", "zh": "城堡谷停车场"},
+                     "lat": pk["lat"], "lon": pk["lon"]})
+        c = near_trail(vc["lat"], vc["lon"])
+        demo.append({"id": "castles", "label": {"kk": "Қамалдар аңғарында", "ru": "В Долине замков",
+                                                "en": "In the Valley of Castles", "zh": "城堡谷中"},
+                     "lat": c[0], "lon": c[1]})
+        v = near_trail(vp["lat"], vp["lon"])
+        demo.append({"id": "view", "label": {"kk": "Шатқалдың үстіндегі шолу алаңы", "ru": "Смотровая над каньоном",
+                                             "en": "Canyon rim viewpoint", "zh": "峡谷观景台"},
+                     "lat": v[0], "lon": v[1]})
+
+    lats = [p[0] for t in trails for p in t["pts"]] + [p["lat"] for p in pois]
+    lons = [p[1] for t in trails for p in t["pts"]] + [p["lon"] for p in pois]
+    s, w_, n, e_ = box
+    pack = {
+        "id": pid, "version": 1, "generated": dt.date.today().isoformat(),
+        "source": "© OpenStreetMap contributors (ODbL)",
+        "source_url": "https://www.openstreetmap.org/copyright",
+        "elevation_source": "Open-Meteo Elevation API (Copernicus DEM GLO-90)",
+        "name": cfg["name"], "bbox": box,
+        "center": [r5((max(s, min(lats)) + min(n, max(lats))) / 2), r5((max(w_, min(lons)) + min(e_, max(lons))) / 2)],
+        "water": water, "rivers": rivers, "trails": trails, "pois": pois, "stories": stories,
+        "rules": content["rules"][pid], "trash": content["trash"], "demo_positions": demo,
+    }
+    out = ROOT / "packs" / f"{pid}.json"
+    out.write_text(json.dumps(pack, ensure_ascii=False, separators=(",", ":")))
+    kinds = {}
+    for p in pois:
+        kinds[p["kind"]] = kinds.get(p["kind"], 0) + 1
+    print(f"{pid}: {out.stat().st_size/1024:.0f} KB, water {len(water)}, rivers {len(rivers)}, "
+          f"trails {len(trails)} ({sum(len(t['pts']) for t in trails)} pts), stories {len(stories)}, pois {kinds}")
+    return pack
+
+
+def main():
+    content = json.loads(CONTENT.read_text())
+    for pid, cfg in PARKS.items():
+        build(pid, cfg, content)
+
+
+if __name__ == "__main__":
+    main()
