@@ -99,20 +99,21 @@ function computeCoverage() {
   st.cov = { ...coverage(g, src, st.thr, 5, zone), zone, nSrc: src.length };
 }
 
+const num = (x, d = 1) => x.toFixed(d).replace(".", getLang() === "en" || getLang() === "zh" ? "." : ",");
 function renderCoverage() {
   if (!st.cov) return;
   const c = st.cov, step = c.steps[Math.min(st.n, c.steps.length - 1)], base = c.steps[0];
   $("#covN").textContent = st.n;
   const kindName = t(st.covKind === "toilets" ? "cov_toilets" : "cov_bins").toLowerCase();
-  $("#covResult").innerHTML = `<div class="cov-big"><span class="note">${t("cov_was")}</span><b style="color:var(--bad)">${base.holePct}%</b>
-    ${st.n ? `<span>→</span><span class="note">${t("cov_now")} (+${st.n})</span><b style="color:var(--ok)">${step.holePct}%</b>` : ""}</div>
-    <div class="note">${t("cov_holes")} · ${c.totalKm.toFixed(1)} ${t("scale_km")} · ${kindName} ${t("cov_in_osm")}: ${c.nSrc}</div>
+  $("#covResult").innerHTML = `<div class="cov-big"><span class="note">${t("cov_was")}</span><b style="color:var(--bad)">${num(base.holePct)}%</b>
+    ${st.n ? `<span>→</span><span class="note">${t("cov_now")} (+${st.n})</span><b style="color:var(--ok)">${num(step.holePct)}%</b>` : ""}</div>
+    <div class="note">${t("cov_holes")} · ${num(c.totalKm)} ${t("scale_km")} · ${kindName} ${t("cov_in_osm")}: ${c.nSrc}</div>
     ${c.nSrc === 0 ? `<p class="note" style="color:var(--bad)">${t("cov_none")}</p>` : ""}`;
   const g = st.graph;
   $("#covPicks").innerHTML = c.picks.slice(0, st.n).map((nid, k) => {
     const near = nearestNamed(g.lat[nid], g.lon[nid]);
     const gain = c.steps[k + 1].coveredKm - c.steps[k].coveredKm;
-    return `<div class="qitem"><span><b>+${k + 1}</b> ${t("cov_pick")}: ${near && near.d <= 1500 ? `${t("adm_near")} ${esc(pickName(near.p.names) || near.p.name)} · ${fmtDist(near.d)}` : `${g.lat[nid].toFixed(5)}, ${g.lon[nid].toFixed(5)}`}</span><span class="note">${t("cov_gain")} ${gain.toFixed(1)} ${t("scale_km")}</span></div>`;
+    return `<div class="qitem"><span><b>+${k + 1}</b> ${t("cov_pick")}: ${near && near.d <= 1500 ? `${t("adm_near")} ${esc(pickName(near.p.names) || near.p.name)} · ${fmtDist(near.d)}` : `${g.lat[nid].toFixed(5)}, ${g.lon[nid].toFixed(5)}`}</span><span class="note">${t("cov_gain")} ${num(gain)} ${t("scale_km")}</span></div>`;
   }).join("");
 }
 
@@ -165,7 +166,7 @@ function render() {
       <div class="n" style="background:${COLORS[c.type]}">${c.count}</div>
       <div><b>${R_ICON[c.type]} ${esc(t("r_" + c.type))}</b> ${demoN ? `<span class="demo-flag">${t("adm_demo")}${demoN < c.count ? " " + demoN + "/" + c.count : ""}</span>` : ""}
         <div class="note">${where}</div>
-        <div class="note">${t("adm_period")}: ${fmtTime(c.first)} — ${fmtTime(c.last)} · ${t("priority")} ${c.score.toFixed(1)}</div>
+        <div class="note">${t("adm_period")}: ${fmtTime(c.first)} — ${fmtTime(c.last)} · ${t("priority")} ${num(c.score)}</div>
         ${c.items.some((r) => r.note) ? `<div class="note">«${esc([...new Set(c.items.map((r) => r.note).filter(Boolean))].slice(0, 3).join("», «"))}»</div>` : ""}
         <div class="act">→ ${esc(actionText(c))}</div>
       </div></div>`;
