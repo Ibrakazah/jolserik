@@ -1,0 +1,448 @@
+{
+ "demo": true,
+ "note": "СИНТЕТИЧЕСКИЕ демо-жалобы для показа панели парка. Не реальные данные.",
+ "generated": "2026-11-25",
+ "base_time": "2026-11-25T06:00:00+00:00",
+ "reports": [
+  {
+   "id": "demo-000",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.990812,
+   "lon": 78.327196,
+   "ts": "2026-11-23T17:08:55.552849Z",
+   "note": "Урна переполнена",
+   "demo": true
+  },
+  {
+   "id": "demo-001",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.990607,
+   "lon": 78.326623,
+   "ts": "2026-11-24T13:55:24.642909Z",
+   "note": "Бутылки у берега",
+   "demo": true
+  },
+  {
+   "id": "demo-002",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.99013,
+   "lon": 78.326427,
+   "ts": "2026-11-22T21:35:49.619260Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-003",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.989943,
+   "lon": 78.326564,
+   "ts": "2026-11-22T22:41:44.508286Z",
+   "note": "Урна переполнена",
+   "demo": true
+  },
+  {
+   "id": "demo-004",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.990503,
+   "lon": 78.326145,
+   "ts": "2026-11-24T12:43:29.086628Z",
+   "note": "Бутылки у берега",
+   "demo": true
+  },
+  {
+   "id": "demo-005",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.990368,
+   "lon": 78.326643,
+   "ts": "2026-11-22T19:11:35.457341Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-006",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.989871,
+   "lon": 78.327081,
+   "ts": "2026-11-23T04:40:01.844914Z",
+   "note": "Урна переполнена",
+   "demo": true
+  },
+  {
+   "id": "demo-007",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.990394,
+   "lon": 78.326494,
+   "ts": "2026-11-24T11:53:27.803508Z",
+   "note": "Бутылки у берега",
+   "demo": true
+  },
+  {
+   "id": "demo-008",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.991323,
+   "lon": 78.326657,
+   "ts": "2026-11-22T20:01:48.774436Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-009",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.990933,
+   "lon": 78.326799,
+   "ts": "2026-11-25T00:30:17.881642Z",
+   "note": "Урна переполнена",
+   "demo": true
+  },
+  {
+   "id": "demo-010",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.990252,
+   "lon": 78.32733,
+   "ts": "2026-11-24T08:58:02.010143Z",
+   "note": "Бутылки у берега",
+   "demo": true
+  },
+  {
+   "id": "demo-011",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.989789,
+   "lon": 78.327066,
+   "ts": "2026-11-23T03:18:49.539704Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-012",
+   "park": "kolsai",
+   "type": "toilet_broken",
+   "lat": 42.991394,
+   "lon": 78.325924,
+   "ts": "2026-11-23T19:52:42.988712Z",
+   "note": "Дверь не закрывается",
+   "demo": true
+  },
+  {
+   "id": "demo-013",
+   "park": "kolsai",
+   "type": "toilet_broken",
+   "lat": 42.991306,
+   "lon": 78.326145,
+   "ts": "2026-11-24T10:51:31.969154Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-014",
+   "park": "kolsai",
+   "type": "toilet_broken",
+   "lat": 42.991248,
+   "lon": 78.325802,
+   "ts": "2026-11-25T00:24:37.795339Z",
+   "note": "Дверь не закрывается",
+   "demo": true
+  },
+  {
+   "id": "demo-015",
+   "park": "kolsai",
+   "type": "toilet_broken",
+   "lat": 42.99113,
+   "lon": 78.325934,
+   "ts": "2026-11-24T01:11:31.445320Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-016",
+   "park": "kolsai",
+   "type": "toilet_missing",
+   "lat": 42.963907,
+   "lon": 78.316033,
+   "ts": "2026-11-23T16:45:19.244699Z",
+   "note": "Нет туалета на тропе",
+   "demo": true
+  },
+  {
+   "id": "demo-017",
+   "park": "kolsai",
+   "type": "toilet_missing",
+   "lat": 42.964029,
+   "lon": 78.316753,
+   "ts": "2026-11-22T08:59:47.921641Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-018",
+   "park": "kolsai",
+   "type": "toilet_missing",
+   "lat": 42.964988,
+   "lon": 78.315921,
+   "ts": "2026-11-23T21:40:06.308030Z",
+   "note": "Нет туалета на тропе",
+   "demo": true
+  },
+  {
+   "id": "demo-019",
+   "park": "kolsai",
+   "type": "toilet_missing",
+   "lat": 42.965228,
+   "lon": 78.316109,
+   "ts": "2026-11-21T00:31:42.887517Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-020",
+   "park": "kolsai",
+   "type": "toilet_missing",
+   "lat": 42.965301,
+   "lon": 78.315716,
+   "ts": "2026-11-21T12:23:14.653903Z",
+   "note": "Нет туалета на тропе",
+   "demo": true
+  },
+  {
+   "id": "demo-021",
+   "park": "kolsai",
+   "type": "danger",
+   "lat": 42.968805,
+   "lon": 78.314019,
+   "ts": "2026-11-25T00:30:20.684005Z",
+   "note": "Упало дерево поперёк тропы",
+   "demo": true
+  },
+  {
+   "id": "demo-022",
+   "park": "kolsai",
+   "type": "danger",
+   "lat": 42.969396,
+   "lon": 78.313599,
+   "ts": "2026-11-24T19:02:12.795734Z",
+   "note": "Упало дерево поперёк тропы",
+   "demo": true
+  },
+  {
+   "id": "demo-023",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.985432,
+   "lon": 78.466131,
+   "ts": "2026-11-21T07:13:34.825112Z",
+   "note": "Мусор у смотровой",
+   "demo": true
+  },
+  {
+   "id": "demo-024",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.985897,
+   "lon": 78.465637,
+   "ts": "2026-11-22T13:42:13.041291Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-025",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.986164,
+   "lon": 78.466893,
+   "ts": "2026-11-23T05:49:03.493857Z",
+   "note": "Мусор у смотровой",
+   "demo": true
+  },
+  {
+   "id": "demo-026",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.985522,
+   "lon": 78.466029,
+   "ts": "2026-11-23T12:25:32.103017Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-027",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.986352,
+   "lon": 78.466329,
+   "ts": "2026-11-25T02:49:17.438465Z",
+   "note": "Мусор у смотровой",
+   "demo": true
+  },
+  {
+   "id": "demo-028",
+   "park": "kolsai",
+   "type": "trash",
+   "lat": 42.986111,
+   "lon": 78.465171,
+   "ts": "2026-11-23T10:00:36.591845Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-029",
+   "park": "kolsai",
+   "type": "other",
+   "lat": 42.978432,
+   "lon": 78.336391,
+   "ts": "2026-11-16T22:57:14.040271Z",
+   "note": "Нет указателя к среднему озеру",
+   "demo": true
+  },
+  {
+   "id": "demo-030",
+   "park": "kolsai",
+   "type": "other",
+   "lat": 42.980368,
+   "lon": 78.339634,
+   "ts": "2026-11-20T15:33:58.950984Z",
+   "note": "Нет указателя к среднему озеру",
+   "demo": true
+  },
+  {
+   "id": "demo-031",
+   "park": "charyn",
+   "type": "trash",
+   "lat": 43.356761,
+   "lon": 79.053691,
+   "ts": "2026-11-23T13:50:08.389025Z",
+   "note": "Пакеты у парковки",
+   "demo": true
+  },
+  {
+   "id": "demo-032",
+   "park": "charyn",
+   "type": "trash",
+   "lat": 43.357028,
+   "lon": 79.053975,
+   "ts": "2026-11-24T07:12:02.477864Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-033",
+   "park": "charyn",
+   "type": "trash",
+   "lat": 43.356602,
+   "lon": 79.054377,
+   "ts": "2026-11-23T04:22:04.852370Z",
+   "note": "Пакеты у парковки",
+   "demo": true
+  },
+  {
+   "id": "demo-034",
+   "park": "charyn",
+   "type": "trash",
+   "lat": 43.356555,
+   "lon": 79.053908,
+   "ts": "2026-11-23T21:23:22.953394Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-035",
+   "park": "charyn",
+   "type": "trash",
+   "lat": 43.35738,
+   "lon": 79.054209,
+   "ts": "2026-11-22T17:20:39.610029Z",
+   "note": "Пакеты у парковки",
+   "demo": true
+  },
+  {
+   "id": "demo-036",
+   "park": "charyn",
+   "type": "trash",
+   "lat": 43.35633,
+   "lon": 79.054514,
+   "ts": "2026-11-24T10:48:51.976505Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-037",
+   "park": "charyn",
+   "type": "trash",
+   "lat": 43.356298,
+   "lon": 79.054492,
+   "ts": "2026-11-23T00:10:34.697619Z",
+   "note": "Пакеты у парковки",
+   "demo": true
+  },
+  {
+   "id": "demo-038",
+   "park": "charyn",
+   "type": "toilet_missing",
+   "lat": 43.354482,
+   "lon": 79.061733,
+   "ts": "2026-11-25T04:18:57.941255Z",
+   "note": "Внизу у реки нет туалета",
+   "demo": true
+  },
+  {
+   "id": "demo-039",
+   "park": "charyn",
+   "type": "toilet_missing",
+   "lat": 43.3561,
+   "lon": 79.061162,
+   "ts": "2026-11-20T14:08:18.957279Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-040",
+   "park": "charyn",
+   "type": "toilet_missing",
+   "lat": 43.35626,
+   "lon": 79.062038,
+   "ts": "2026-11-24T00:15:34.151857Z",
+   "note": "Внизу у реки нет туалета",
+   "demo": true
+  },
+  {
+   "id": "demo-041",
+   "park": "charyn",
+   "type": "toilet_missing",
+   "lat": 43.354278,
+   "lon": 79.060019,
+   "ts": "2026-11-20T11:14:09.503010Z",
+   "note": "",
+   "demo": true
+  },
+  {
+   "id": "demo-042",
+   "park": "charyn",
+   "type": "danger",
+   "lat": 43.366385,
+   "lon": 79.113063,
+   "ts": "2026-11-24T22:34:17.315677Z",
+   "note": "Осыпается край обрыва",
+   "demo": true
+  },
+  {
+   "id": "demo-043",
+   "park": "charyn",
+   "type": "danger",
+   "lat": 43.366417,
+   "lon": 79.113672,
+   "ts": "2026-11-23T17:03:45.593614Z",
+   "note": "Осыпается край обрыва",
+   "demo": true
+  }
+ ]
+}
