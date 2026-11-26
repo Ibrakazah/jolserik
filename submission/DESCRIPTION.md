@@ -17,4 +17,4 @@ Jolserik — офлайн-попутчик по нацпаркам Кольса�
 Где ИИ: Claude (через Claude Code) писал код, тексты гида и переводы; второй ИИ-агент проверил 47 фактов. В самом приложении ИИ нет: маршруты и покрытие считают обычные алгоритмы.
 
 Прототип: https://jolserik.vercel.app (панель: https://jolserik.vercel.app/admin.html)
-Код: {ССЫЛКА НА КОД}
+Код: https://github.com/Ibrakazah/jolserik
